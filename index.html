@@ -1424,7 +1424,7 @@
                 name: '大明路鴨肉冬粉', tags: ['無招牌隱藏版', '週二公休', '第一市場'], indoor: false,
                 summary: '無招牌在地隱藏版攤子，鴨肉不柴、皮 Q、冬粉份量足（週二休，務必今晚吃）。',
                 story: '藏身第一市場內的無招牌人氣攤位，清甜鴨骨湯頭搭配軟嫩 Q 皮鴨肉與飽足冬粉，是在地人晚餐首選。因星期二公休，特別排在星期一晚上品嚐。',
-                details: ['原味湯頭清甜，重口味推薦沾店家特製蒜蓉醬油。', '攤商僅收現金，請備妥百元鈔。'],
+                details: ['原味湯頭清甜，重口味推薦沾店家特製蒜蓉醬油。', '攤上也賣米血，點餐時避開即可。', '攤商僅收現金，請備妥百元鈔。'],
                 info: '地址：彰化縣鹿港鎮大明路第一市場內｜16:00–21:00（週二公休）｜銅板小吃價。',
                 mapQuery: '鹿港大明路鴨肉冬粉'
             },
@@ -1498,15 +1498,15 @@
                 info: '地址：彰化縣鹿港鎮大明路 6 號｜14:30–20:00｜銅板價。',
                 mapQuery: '鹿港肉圓林'
             },
-            'food-pigblood': {
-                id: 'food-pigblood', day: 'day3', trackable: true, isFood: true,
-                dayLabel: 'Day 3 週三早｜第一市場', time: '07:00–08:30',
-                name: '老全豬血麵線', tags: ['週四公休', '大明路9號'], indoor: false,
-                summary: '豬血、大腸與紅麵線的古早味組合，在地人常配高麗菜飯。',
-                story: '大明路 9 號的老全豬血麵線是鹿港人清晨的活力來源，滑嫩豬血、軟爛大腸與紅麵線一同入口，香氣十足。因週四公休，週三早上正好有開。',
-                details: ['Day 3 早餐澱粉較多，建議挑 2–3 攤分食即可，不用硬撐。'],
-                info: '地址：彰化縣鹿港鎮大明路 9 號｜週一至五 07:00–13:00（週四公休）｜銅板價。',
-                mapQuery: '鹿港老全豬血麵線'
+            'food-yonghe': {
+                id: 'food-yonghe', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三早｜第一市場（民族路）', time: '07:00–08:30',
+                name: '第一市場永和豆漿', tags: ['民族路181號', '每天開', '不含血'], indoor: false,
+                summary: '緊鄰第一市場的在地豆漿店，熱豆漿配小籠包、芋頭糕、紅豆糕，清淡好入口。',
+                story: '位於民族路 181 號、就在第一市場旁的早餐店，清晨 5:20 就開門。在地人常買小籠包、芋頭糕和紅豆糕，綠豆椪開門後不久就賣完。熱豆漿暖胃，適合 12 月的清晨，口味也比較清爽不油膩。',
+                details: ['熱豆漿＋小籠包最穩，兩人分一籠剛好；喜歡甜點可加一塊紅豆糕。', '綠豆椪很快賣完，想吃要早點到。', '可搭配附近的王罔或蚯蚓龍山麵線糊，一攤一樣分著吃。'],
+                info: '地址：彰化縣鹿港鎮民族路 181 號｜每天 05:20–12:30｜銅板價。',
+                mapQuery: '鹿港第一市場永和豆漿 民族路181號'
             },
             'food-wangwang': {
                 id: 'food-wangwang', day: 'day3', trackable: true, isFood: true,
@@ -1606,7 +1606,7 @@
             { id: 'food-migao', x: 380, y: 470, icon: '🍚', label: '筒仔米糕', day: 'day2', color: '#C85A17', meal: '晚', mealBg: '#1A6B6A' },
             // Row 3 (y=555)
             { id: 'food-rouyuanlin', x: 130, y: 555, icon: '🥣', label: '肉圓林', day: 'day2', color: '#C85A17', meal: '晚', mealBg: '#1A6B6A' },
-            { id: 'food-pigblood', x: 255, y: 555, icon: '🍲', label: '老全豬血麵線', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
+            { id: 'food-yonghe', x: 255, y: 555, icon: '🍵', label: '永和豆漿', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
             { id: 'food-wangwang', x: 380, y: 555, icon: '🍜', label: '王罔麵線糊', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
             // Row 4 (y=640)
             { id: 'food-qiuyin', x: 130, y: 640, icon: '🍜', label: '蚯蚓龍山麵線糊', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
@@ -1661,7 +1661,7 @@
             },
             day3: {
                 title: 'Day 3｜12/16（三）鶴棲別墅・丁家古厝＋市場收尾',
-                ids: ['food-pigblood', 'food-wangwang', 'food-qiuyin', 'spot-heqi', 'spot-ding', 'food-wagui', 'food-fenguo', 'food-linmingtang', 'food-laolongshi']
+                ids: ['food-yonghe', 'food-wangwang', 'food-qiuyin', 'spot-heqi', 'spot-ding', 'food-wagui', 'food-fenguo', 'food-linmingtang', 'food-laolongshi']
             }
         };
 
