@@ -118,6 +118,22 @@
             color: var(--text-muted);
         }
 
+        /* 版本標籤：點一下顯示本版更新內容 */
+        .version-pill {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 0 7px;
+            border: 1px solid var(--border-warm);
+            border-radius: 999px;
+            background: #FFFFFF;
+            color: var(--accent-celadon);
+            font-size: 0.66rem;
+            font-weight: 700;
+            line-height: 1.6;
+            cursor: pointer;
+            vertical-align: 1px;
+        }
+
         /* 三段字級切換器 */
         .font-switcher {
             display: flex;
@@ -875,7 +891,8 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.22s ease, transform 0.22s ease;
-            white-space: nowrap;
+            max-width: calc(100vw - 32px);
+            text-align: center;
         }
         .toast.show {
             opacity: 1;
@@ -892,7 +909,7 @@
                     <span class="brand-badge serif">鹿</span>
                     <div>
                         <h1 class="serif">鹿港三天二夜・知性散步互動導覽</h1>
-                        <p>2026/12/14(一)–12/16(三)・不進廟宇・長輩慢遊版</p>
+                        <p>2026/12/14(一)–12/16(三)・不進廟宇・長輩慢遊版<button type="button" id="app-version" class="version-pill" onclick="showVersionInfo()" aria-label="版本資訊"></button></p>
                     </div>
                 </div>
 
@@ -1666,6 +1683,19 @@
         };
 
         // ==========================================
+        // 版本資訊：每次更新內容時，改這裡的版本號、日期與說明
+        // ==========================================
+        const APP_VERSION = {
+            ver: 'v1.6',
+            date: '2026/12/13 20:10',
+            note: 'Day 3 早餐改永和豆漿、加上版本號'
+        };
+
+        function showVersionInfo() {
+            showToast(`${APP_VERSION.ver}（${APP_VERSION.date}）：${APP_VERSION.note}`);
+        }
+
+        // ==========================================
         // 3. 狀態管理與初始化
         // ==========================================
         const STORAGE_VISITED = 'lukang_guide_visited_v4';
@@ -1681,6 +1711,7 @@
         let activeSpotId = null;
 
         document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('app-version').textContent = `${APP_VERSION.ver}・${APP_VERSION.date.slice(5, 10)} 更新`;
             const savedFont = localStorage.getItem(STORAGE_FONT) || 'large';
             setFontSize(savedFont, false);
             switchTab('map');
