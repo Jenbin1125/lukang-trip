@@ -279,6 +279,23 @@
             border-color: var(--primary-brick);
             color: #FFFFFF;
         }
+        .mode-btn.active-real {
+            background: #3B2F28;
+            border-color: #3B2F28;
+            color: #FFFFFF;
+        }
+        svg#real-map { display: none; width: 100%; height: auto; user-select: none; font-family: inherit; }
+        .map-canvas-wrap.show-real svg#real-map { display: block; }
+        .map-canvas-wrap.show-real svg#lukang-map { display: none; }
+        .real-note {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: #FFFDF8;
+            border: 1px dashed var(--border-warm);
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
         .mode-btn.active-food {
             background: #B45309;
             border-color: #B45309;
@@ -921,6 +938,7 @@
                     <div class="mode-group" role="tablist" aria-label="地圖模式切換">
                         <button type="button" id="btn-mode-sight" class="mode-btn active-sight" onclick="setMapMode('sight')">🏛️ 參觀版</button>
                         <button type="button" id="btn-mode-food" class="mode-btn" onclick="setMapMode('food')">🍜 美食版</button>
+                        <button type="button" id="btn-mode-real" class="mode-btn" onclick="setMapMode('real')">🧭 實際方位</button>
                     </div>
                     <div class="action-group">
                         <button type="button" id="btn-zoom-toggle" class="tool-btn" onclick="toggleMapZoom()">🔍 放大</button>
@@ -1054,8 +1072,68 @@
                         <g id="pins-layer"></g>
                         <g id="steps-layer"></g>
                     </svg>
+                    <!-- 實際方位版：依 Google 地圖座標換算（東西向放大約 1.5 倍） -->
+<svg id="real-map" viewBox="40 150 1020 1250" role="img" aria-label="鹿港三天二夜實際方位地圖">
+<defs><filter id="realShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#4A3426" flood-opacity="0.22"/></filter><clipPath id="realclip"><rect x="40" y="150" width="1020" height="1250" rx="12"/></clipPath></defs>
+<rect x="40" y="150" width="1020" height="1250" rx="12" fill="#F7F0E3"/>
+<g clip-path="url(#realclip)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="674,154 674,154 997,351 1391,724 1391,724" stroke="#C4AD86" stroke-width="30"/>
+<polyline points="1079,621 1079,621 829,717 481,850 439,866" stroke="#C4AD86" stroke-width="22"/>
+<polyline points="999,773 916,817 639,965 224,1050 75,1059 75,1059" stroke="#C4AD86" stroke-width="22"/>
+<polyline points="641,770 629,762 511,685 463,673 451,670" stroke="#C4AD86" stroke-width="22"/>
+<polyline points="1086,1264 1086,1264 769,1324 354,1303 304,1300" stroke="#C4AD86" stroke-width="22"/>
+<polyline points="337,1056 324,1037 198,849 179,821" stroke="#C4AD86" stroke-width="22"/>
+<polyline points="399,964 443,968 554,977 554,977" stroke="#C4AD86" stroke-width="22"/>
+<polyline points="674,154 674,154 997,351 1391,724 1391,724" stroke="#FCF8EF" stroke-width="26"/>
+<polyline points="1079,621 1079,621 829,717 481,850 439,866" stroke="#FCF8EF" stroke-width="18"/>
+<polyline points="999,773 916,817 639,965 224,1050 75,1059 75,1059" stroke="#FCF8EF" stroke-width="18"/>
+<polyline points="641,770 629,762 511,685 463,673 451,670" stroke="#FCF8EF" stroke-width="18"/>
+<polyline points="1086,1264 1086,1264 769,1324 354,1303 304,1300" stroke="#FCF8EF" stroke-width="18"/>
+<polyline points="337,1056 324,1037 198,849 179,821" stroke="#FCF8EF" stroke-width="18"/>
+<polyline points="399,964 443,968 554,977 554,977" stroke="#FCF8EF" stroke-width="18"/>
+<polyline points="203,654 224,667 259,689 304,723 343,751 412,799 426,818 429,834 448,852 473,898 505,947 513,959" stroke="#A9553B" stroke-width="16"/>
+<polyline points="203,654 224,667 259,689 304,723 343,751 412,799 426,818 429,834 448,852 473,898 505,947 513,959" stroke="#F0D3BF" stroke-width="12"/>
+<polyline points="203,654 224,667 259,689 304,723 343,751 412,799 426,818 429,834 448,852 473,898 505,947 513,959" stroke="#B5654A" stroke-width="1.4" stroke-dasharray="3 5"/>
+<polyline points="404,740 431,769 518,828 568,939" stroke="#A9553B" stroke-width="10"/>
+<polyline points="404,740 431,769 518,828 568,939" stroke="#F0D3BF" stroke-width="7"/>
+<polyline points="232,782 300,727" stroke="#A9553B" stroke-width="1.6" stroke-dasharray="4 3"/>
+<polyline points="193,503 224,527 484,731 613,893 833,1070 910,1240 937,1300" stroke="#B89B6E" stroke-width="45"/>
+<polyline points="193,503 224,527 484,731 613,893 833,1070 910,1240 937,1300" stroke="#EBD9B8" stroke-width="40"/>
+<polyline points="193,503 224,527 484,731 613,893 833,1070 910,1240 937,1300" stroke="#C7B08E" stroke-width="2" stroke-dasharray="10 9"/>
+</g>
+<g transform="translate(530,790) rotate(51)"><rect x="0" y="-14" width="70" height="28" rx="6" fill="#8C2D19"/><text x="8" y="6" fill="#FFFFFF" font-size="18" font-weight="700">中山路</text></g>
+<g transform="translate(790,232) rotate(31)"><rect x="0" y="-11" width="55" height="21" rx="6" fill="#7D6B5D"/><text x="8" y="4" fill="#FFFFFF" font-size="13" font-weight="700">中正路</text></g>
+<g transform="translate(880,700) rotate(-21)"><rect x="0" y="-11" width="55" height="21" rx="6" fill="#7D6B5D"/><text x="8" y="4" fill="#FFFFFF" font-size="13" font-weight="700">民權路</text></g>
+<g transform="translate(735,915) rotate(-28)"><rect x="0" y="-11" width="55" height="21" rx="6" fill="#7D6B5D"/><text x="8" y="4" fill="#FFFFFF" font-size="13" font-weight="700">民族路</text></g>
+<g transform="translate(575,745) rotate(33)"><rect x="0" y="-11" width="81" height="21" rx="6" fill="#7D6B5D"/><text x="8" y="4" fill="#FFFFFF" font-size="13" font-weight="700">介壽路三段</text></g>
+<g transform="translate(520,1328) rotate(3)"><rect x="0" y="-11" width="55" height="21" rx="6" fill="#7D6B5D"/><text x="8" y="4" fill="#FFFFFF" font-size="13" font-weight="700">三民路</text></g>
+<g transform="translate(230,935) rotate(56)"><rect x="0" y="-11" width="68" height="21" rx="6" fill="#7D6B5D"/><text x="8" y="4" fill="#FFFFFF" font-size="13" font-weight="700">公園一路</text></g>
+<g transform="translate(458,806) rotate(34)"><rect x="0" y="-11" width="52" height="21" rx="6" fill="#A9553B"/><text x="8" y="4" fill="#FFFFFF" font-size="12" font-weight="700">後車巷</text></g>
+<g><rect x="66" y="760" width="170" height="44" rx="8" fill="#A9553B"/><text x="76" y="779" fill="#FFFFFF" font-size="15" font-weight="900">紅磚老街</text><text x="76" y="796" fill="#FBE7DA" font-size="12" font-weight="500">埔頭街・瑤林街・大有街</text></g>
+<g class="real-pin" transform="translate(224,527)"><circle r="26" fill="#FFFDF8" stroke="#9A6A1F" stroke-width="3" filter="url(#realShadow)"/><svg x="-14.5" y="-14.5" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#9A6A1F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10c3-1 6-3 9-6 3 3 6 5 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/><path d="M2 21h20"/></svg><rect x="-57" y="31" width="114" height="42" rx="7" fill="#9A6A1F" stroke="#9A6A1F" stroke-width="1.5"/><text x="0" y="49" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">鹿港天后宮</text><text x="0" y="65" text-anchor="middle" fill="#FBEFE6" font-size="12" font-weight="500">方位地標・不入內</text></g>
+<g class="map-pin real-pin" data-id="spot-stay" onclick="openModal('spot-stay')" transform="translate(438,285)"><circle r="26" fill="#FFFDF8" stroke="#3B2F28" stroke-width="3" filter="url(#realShadow)"/><svg x="-14.5" y="-14.5" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#3B2F28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><rect x="-41" y="31" width="82" height="42" rx="7" fill="#3B2F28" stroke="#3B2F28" stroke-width="1.5"/><text x="0" y="49" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">小五民宿</text><text x="0" y="65" text-anchor="middle" fill="#FBEFE6" font-size="12" font-weight="500">住宿</text></g>
+<g class="map-pin real-pin" data-id="spot-bus" onclick="openModal('spot-bus')" transform="translate(887,466)"><circle r="26" fill="#FFFDF8" stroke="#3B2F28" stroke-width="3" filter="url(#realShadow)"/><svg x="-14.5" y="-14.5" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#3B2F28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg><rect x="-49" y="31" width="98" height="42" rx="7" fill="#3B2F28" stroke="#3B2F28" stroke-width="1.5"/><text x="0" y="49" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">鹿港乘車處</text><text x="0" y="65" text-anchor="middle" fill="#FBEFE6" font-size="12" font-weight="500">對外公車</text></g>
+<g class="map-pin real-pin" data-id="spot-hall" onclick="openModal('spot-hall')" transform="translate(259,689)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9"/><path d="M3 20h18"/></svg><rect x="-49" y="27" width="98" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">鹿港公會堂</text></g>
+<g class="map-pin real-pin" data-id="food-linmingtang" onclick="openModal('food-linmingtang')" transform="translate(511,685)"><circle r="22" fill="#FFFDF8" stroke="#B45309" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 7 0 0 1-18 0z"/><path d="M8 16.5l-1 3h10l-1-3"/><path d="M14 3l-3 7M18 4l-4 6"/></svg><rect x="28" y="-14" width="114" height="25" rx="7" fill="#FFFDF8" stroke="#B45309" stroke-width="1.5"/><text x="85" y="4" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">林明堂素食麵</text></g>
+<g class="map-pin real-pin" data-id="spot-mayor" onclick="openModal('spot-mayor')" transform="translate(749,718)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l10-5 10 5"/><path d="M4 9v11h16V9"/><path d="M4 14h16M9 14v6M15 14v6"/></svg><rect x="-41" y="27" width="82" height="42" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">街長宿舍</text><text x="0" y="61" text-anchor="middle" fill="#6B5D52" font-size="12" font-weight="500">鹿港鎮史館</text></g>
+<g class="map-pin real-pin" data-id="spot-gate" onclick="openModal('spot-gate')" transform="translate(431,769)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8h16v12"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/><path d="M3 8h18"/><path d="M9 5h6v3H9z"/></svg><rect x="-49" y="-53" width="98" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="0" y="-35" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">後車巷隘門</text></g>
+<g class="map-pin real-pin" data-id="spot-well" onclick="openModal('spot-well')" transform="translate(429,834)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="10" rx="7" ry="2.5"/><path d="M5 10v7c0 1.5 3 2.5 7 2.5s7-1 7-2.5v-7"/><path d="M12 3v5"/></svg><rect x="-65" y="27" width="130" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">瑤林街・半邊井</text></g>
+<g class="map-pin real-pin" data-id="spot-guihua" onclick="openModal('spot-guihua')" transform="translate(279,851)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2 0 4-1 4-3a2 2 0 0 0-2-2c-2 0-2 3-2 5z"/><path d="M9 14l10-10 1 1-10 10"/></svg><rect x="-57" y="27" width="114" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">桂花巷藝術村</text></g>
+<g class="map-pin real-pin" data-id="spot-heqi" onclick="openModal('spot-heqi')" transform="translate(574,931)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9h18v11"/><path d="M6 20v-5a2 2 0 0 1 4 0v5M14 20v-5a2 2 0 0 1 4 0v5"/><path d="M3 9l2-4h14l2 4"/></svg><rect x="28" y="-14" width="114" height="42" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="85" y="4" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">鶴棲別墅</text><text x="85" y="20" text-anchor="middle" fill="#6B5D52" font-size="12" font-weight="500">暫停營業・看外觀</text></g>
+<g class="map-pin real-pin" data-id="food-duck" onclick="openModal('food-duck')" transform="translate(554,977)"><circle r="26" fill="#FFFDF8" stroke="#B45309" stroke-width="3" filter="url(#realShadow)"/><svg x="-14.5" y="-14.5" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M3 9c0 1.5 1.5 2.5 3 2.5S9 10.5 9 9c0 1.5 1.5 2.5 3 2.5s3-1 3-2.5c0 1.5 1.5 2.5 3 2.5s3-1 3-2.5"/><path d="M5 12v8h14v-8"/></svg><rect x="-114" y="-14" width="82" height="42" rx="7" fill="#B45309" stroke="#B45309" stroke-width="1.5"/><text x="-73" y="4" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">第一市場</text><text x="-73" y="20" text-anchor="middle" fill="#FBEFE6" font-size="12" font-weight="500">美食區</text></g>
+<g class="map-pin real-pin" data-id="food-rougeng" onclick="openModal('food-rougeng')" transform="translate(324,1037)"><circle r="22" fill="#FFFDF8" stroke="#B45309" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 7 0 0 1-18 0z"/><path d="M8 16.5l-1 3h10l-1-3"/><path d="M14 3l-3 7M18 4l-4 6"/></svg><rect x="-33" y="27" width="66" height="25" rx="7" fill="#FFFDF8" stroke="#B45309" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">肉羹泉</text></g>
+<g class="map-pin real-pin" data-id="spot-museum" onclick="openModal('spot-museum')" transform="translate(853,1016)"><circle r="26" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-14.5" y="-14.5" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6"/><path d="M4 9h16"/><path d="M6 9v9M10 9v9M14 9v9M18 9v9"/><path d="M3 20h18"/><circle cx="12" cy="6.5" r="1"/></svg><rect x="32" y="-14" width="130" height="25" rx="7" fill="#8C2D19" stroke="#8C2D19" stroke-width="1.5"/><text x="97" y="4" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">鹿港民俗文物館</text></g>
+<g class="map-pin real-pin" data-id="spot-ding" onclick="openModal('spot-ding')" transform="translate(833,1070)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c4 0 6-3 10-5 4 2 6 5 10 5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><rect x="-72" y="27" width="82" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="-31" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">丁家古厝</text></g>
+<g class="map-pin real-pin" data-id="spot-jiuqu" onclick="openModal('spot-jiuqu')" transform="translate(698,1073)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V7h5v13M16 20V7h5v13"/><path d="M8 10h8v3H8z"/><path d="M8 20c1-3 7-3 8 0"/></svg><rect x="-120" y="27" width="130" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="-55" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">九曲巷・十宜樓</text></g>
+<g class="map-pin real-pin" data-id="spot-hexing" onclick="openModal('spot-hexing')" transform="translate(906,1111)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M9.5 3c0 2-3.5 3-3.5 8 0 5 2.5 9 6 9s6-4 6-9c0-5-3.5-6-3.5-8"/><path d="M7 11h10"/></svg><rect x="28" y="-14" width="114" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="85" y="4" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">和興青創基地</text></g>
+<g class="map-pin real-pin" data-id="spot-moru" onclick="openModal('spot-moru')" transform="translate(339,1233)"><circle r="22" fill="#FFFDF8" stroke="#8C2D19" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C2D19" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M10 3v18M14 3v18M20 3v18"/><path d="M10 7H4M20 7h-6M10 12H4M20 12h-6M10 17H4M20 17h-6"/></svg><rect x="-33" y="27" width="66" height="25" rx="7" fill="#FFFDF8" stroke="#8C2D19" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">摸乳巷</text></g>
+<g class="map-pin real-pin" data-id="food-laolongshi" onclick="openModal('food-laolongshi')" transform="translate(769,1324)"><circle r="22" fill="#FFFDF8" stroke="#B45309" stroke-width="3" filter="url(#realShadow)"/><svg x="-12.0" y="-12.0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c0-5 4-8 9-8s9 3 9 8z"/><path d="M12 7c-1 2-1 4 0 6M8 9c0 2 1 4 2 5M16 9c0 2-1 4-2 5"/><path d="M2 17h20"/></svg><rect x="-49" y="27" width="98" height="25" rx="7" fill="#FFFDF8" stroke="#B45309" stroke-width="1.5"/><text x="0" y="45" text-anchor="middle" fill="#2C241E" font-size="16" font-weight="800">老龍師肉包</text></g>
+<g transform="translate(1005,215)"><circle r="30" fill="#FFFDF8" stroke="#9A6A1F" stroke-width="2"/><path d="M0 -24 L6 0 L0 -5 L-6 0 Z" fill="#8C2D19"/><path d="M0 24 L6 0 L0 5 L-6 0 Z" fill="#C9B48E"/><text y="-36" text-anchor="middle" fill="#8C2D19" font-size="16" font-weight="900">北</text></g>
+<g transform="translate(70,1370)"><path d="M0 -8 V0 H84 V-8" stroke="#5A4A3E" stroke-width="2" fill="none"/><text x="94" y="0" fill="#5A4A3E" font-size="14" font-weight="700">約 100 公尺（南北向）</text></g>
+</svg>
                 </div>
             </div>
+            <div id="real-note" class="real-note hidden">🧭 <strong>實際方位版：</strong>景點與道路依 Google 地圖座標換算，道路以門牌點連線簡化；為了好讀，東西向略為放大，並非等比例。天后宮僅作方位參考（不入內）。點選地標可看導覽。</div>
 
             <!-- 圖例與操作說明 -->
             <div class="map-legend">
@@ -1666,6 +1744,12 @@
 
             document.getElementById('btn-mode-sight').className = 'mode-btn' + (mode === 'sight' ? ' active-sight' : '');
             document.getElementById('btn-mode-food').className = 'mode-btn' + (mode === 'food' ? ' active-food' : '');
+            document.getElementById('btn-mode-real').className = 'mode-btn' + (mode === 'real' ? ' active-real' : '');
+            document.getElementById('map-canvas-wrap').classList.toggle('show-real', mode === 'real');
+            document.getElementById('real-note').classList.toggle('hidden', mode !== 'real');
+            document.querySelector('.map-legend .legend-items').classList.toggle('hidden', mode === 'real');
+            // 手機窄螢幕切到實際方位版時自動放大，字才看得清楚
+            if (mode === 'real' && window.innerWidth < 640 && !isZoomed) toggleMapZoom();
             document.getElementById('map-ribbon-title').textContent =
                 mode === 'sight' ? '鹿港三天二夜・參觀版散步地圖' : '鹿港三天二夜・美食版覓食地圖';
 
@@ -1749,6 +1833,7 @@
         }
 
         function renderMapGraphics() {
+            if (mapMode === 'real') { updateRealPins(); return; }
             const routeLayer = document.getElementById('route-layer');
             const pinsLayer = document.getElementById('pins-layer');
             const stepsLayer = document.getElementById('steps-layer');
@@ -1825,6 +1910,16 @@
                 g.appendChild(labelText);
 
                 pinsLayer.appendChild(g);
+            });
+        }
+
+        // 實際方位版：依 Day 篩選淡化地標（第一市場與住宿／乘車處永遠顯示）
+        function updateRealPins() {
+            document.querySelectorAll('#real-map .real-pin[data-id]').forEach(g => {
+                const s = SPOTS_DB[g.dataset.id];
+                const always = !s || !s.trackable || g.dataset.id === 'food-duck';
+                const match = mapFilter === 'all' || always || s.day === mapFilter;
+                g.classList.toggle('dimmed', !match);
             });
         }
 
