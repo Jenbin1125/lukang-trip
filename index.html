@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="font-large">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鹿港三天二夜・知性散步互動導覽</title>
+    <style>
+        /* ==========================================
+           色彩與設計變數（溫潤宣紙與紅磚高對比）
+           ========================================== */
+        :root {
+            --bg-paper: #FAF6EE;
+            --bg-card: #FFFFFF;
+            --bg-warm: #F3ECE0;
+            --primary-brick: #8C2D19;
+            --primary-brick-light: #FDF3EF;
+            --text-ink: #2C241E;
+            --text-muted: #635850;
+            --border-warm: #E2D7C5;
+            --accent-celadon: #2F6B57;
+            --accent-celadon-bg: #ECF5F1;
+            --accent-gold: #A87324;
+            --day1-color: #1A6B6A;
+            --day2-color: #C85A17;
+            --day3-color: #556B2F;
+            --shadow-sm: 0 2px 6px rgba(44, 36, 30, 0.06);
+            --shadow-md: 0 6px 18px rgba(44, 36, 30, 0.1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        /* 三段字級切換：預設「大字 (18px)」方便長輩閱讀 */
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Heiti TC', sans-serif;
+            line-height: 1.6;
+        }
+        html.font-large { font-size: 18px; }
+        html.font-xlarge { font-size: 21px; }
+
+        body {
+            margin: 0;
+            padding: 0 0 56px 0;
+            background-color: var(--bg-paper);
+            background-image: radial-gradient(rgba(140, 45, 25, 0.045) 1px, transparent 0);
+            background-size: 22px 22px;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .serif {
+            font-family: 'Songti TC', 'PMingLiU', 'Noto Serif TC', Georgia, serif;
+        }
+
+        .hidden { display: none !important; }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 0 14px;
+        }
+
+        /* ==========================================
+           頂部標題列（隨捲動自然收起，不固定遮擋畫面）
+           ========================================== */
+        .site-header {
+            position: relative;
+            background: #FDFBF7;
+            border-bottom: 1px solid var(--border-warm);
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 0 6px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--primary-brick);
+            color: #FFFDF8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(140, 45, 25, 0.25);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: var(--text-ink);
+            line-height: 1.2;
+        }
+
+        .brand p {
+            margin: 2px 0 0 0;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* 三段字級切換器 */
+        .font-switcher {
+            display: flex;
+            align-items: center;
+            background: #EFE8DC;
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid #DFD5C5;
+            gap: 2px;
+        }
+
+        .font-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 4px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .font-btn.active {
+            background: var(--primary-brick);
+            color: #FFFFFF;
+            box-shadow: 0 2px 4px rgba(140, 45, 25, 0.22);
+        }
+
+        /* 探索進度條 */
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            background: var(--border-warm);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-celadon);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-text {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-celadon);
+            white-space: nowrap;
+        }
+
+        /* ==========================================
+           唯一固定於頂部的超精簡單行分頁列 (~44px)
+           ========================================== */
+        .sticky-nav-bar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(253, 251, 247, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1.5px solid var(--border-warm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 5px 0;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            flex-shrink: 0;
+            border: 1.5px solid var(--border-warm);
+            background: #FFFFFF;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 5px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            line-height: 1.3;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-brick);
+            color: var(--primary-brick);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-brick);
+            border-color: var(--primary-brick);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(140, 45, 25, 0.22);
+        }
+
+        /* ==========================================
+           主內容區
+           ========================================== */
+        main.container {
+            padding-top: 10px;
+        }
+
+        /* ==========================================
+           手繪地圖：極簡 2 行工具列與全螢幕模式
+           ========================================== */
+        .map-controls {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-warm);
+            border-radius: 14px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .mode-group, .filter-group, .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-btn {
+            border: 1.5px solid var(--border-warm);
+            background: var(--bg-paper);
+            color: var(--text-ink);
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 6px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .mode-btn.active-sight {
+            background: var(--primary-brick);
+            border-color: var(--primary-brick);
+            color: #FFFFFF;
+        }
+        .mode-btn.active-food {
+            background: #B45309;
+            border-color: #B45309;
+            color: #FFFFFF;
+        }
+
+        .tool-btn {
+            border: 1.5px solid #D5C8B3;
+            background: var(--bg-warm);
+            color: var(--text-ink);
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 6px 9px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .tool-btn:hover { background: #EAE0CF; }
+
+        .btn-fs-close {
+            display: none;
+            border: none;
+            background: #B91C1C;
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .filter-btn {
+            border: 1.5px solid var(--border-warm);
+            background: #FFFFFF;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .filter-btn.active {
+            background: var(--text-ink);
+            border-color: var(--text-ink);
+            color: #FFFFFF;
+        }
+        .filter-btn.active.f-day1 { background: var(--day1-color); border-color: var(--day1-color); }
+        .filter-btn.active.f-day2 { background: var(--day2-color); border-color: var(--day2-color); }
+        .filter-btn.active.f-day3 { background: var(--day3-color); border-color: var(--day3-color); }
+
+        /* 地圖外框與縮放捲動區 */
+        .map-viewport {
+            background: #FAF5EB;
+            border: 2px solid #DECDB6;
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: var(--shadow-md);
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .map-canvas-wrap {
+            width: 100%;
+            min-width: 100%;
+            transition: width 0.25s ease;
+        }
+        .map-canvas-wrap.zoomed {
+            width: 160%;
+            min-width: 800px;
+        }
+
+        svg#lukang-map {
+            display: block;
+            width: 100%;
+            height: auto;
+            user-select: none;
+        }
+
+        .map-pin {
+            cursor: pointer;
+            transition: opacity 0.22s ease, filter 0.18s ease;
+        }
+        .map-pin:hover {
+            filter: drop-shadow(0 0 6px rgba(140, 45, 25, 0.55));
+        }
+        .map-pin.dimmed {
+            opacity: 0.22;
+        }
+
+        /* 全螢幕看圖模式 (z-index: 900) */
+        #map-section.is-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: #FAF5EB;
+            display: flex;
+            flex-direction: column;
+            padding: 8px;
+            margin: 0;
+        }
+        #map-section.is-fullscreen .map-controls {
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        #map-section.is-fullscreen .map-viewport {
+            flex: 1;
+            min-height: 0;
+            border-radius: 12px;
+            padding: 4px;
+        }
+        #map-section.is-fullscreen .map-legend {
+            display: none;
+        }
+        #map-section.is-fullscreen .btn-fs-close {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        #map-section.is-fullscreen #btn-fs-open {
+            display: none;
+        }
+
+        /* 圖例與操作提示 */
+        .map-legend {
+            margin-top: 10px;
+            background: #FFFDF8;
+            border: 1.5px solid var(--border-warm);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: #4A4039;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+        }
+
+        .legend-line {
+            display: inline-block;
+            width: 22px;
+            height: 0;
+            border-top: 4px dashed currentColor;
+        }
+
+        /* 手機窄螢幕極致留白優化 */
+        @media (max-width: 640px) {
+            .container { padding: 0 8px; }
+            main.container { padding-top: 8px; }
+            .map-viewport { padding: 3px; border-radius: 12px; }
+            .map-controls { padding: 7px 8px; }
+        }
+
+        /* ==========================================
+           每日行程卡片列表
+           ========================================== */
+        .day-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0 12px 0;
+        }
+        .day-heading-bar {
+            width: 6px;
+            height: 24px;
+            border-radius: 4px;
+            background: var(--primary-brick);
+        }
+        .day-heading h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--primary-brick);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 720px) {
+            .cards-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .spot-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-warm);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .spot-card:hover {
+            border-color: var(--primary-brick);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .spot-card.is-visited {
+            background: #F2F7F4;
+            border-color: #A8C7B9;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .time-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary-brick);
+            background: #FDF5E8;
+            border: 1px solid #F0DCB8;
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+
+        .indoor-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #245343;
+            background: var(--accent-celadon-bg);
+            border: 1px solid #BFD9CC;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .spot-card h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.08rem;
+            color: var(--text-ink);
+            line-height: 1.35;
+        }
+
+        .spot-summary {
+            margin: 0 0 10px 0;
+            font-size: 0.86rem;
+            color: #4A4039;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-paper);
+            border: 1px solid var(--border-warm);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .card-footer {
+            padding-top: 10px;
+            border-top: 1px solid rgba(226, 215, 197, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .read-more {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--primary-brick);
+        }
+
+        .visit-btn {
+            border: 1.5px solid #D6CBB8;
+            background: #FFFFFF;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .visit-btn.visited {
+            background: var(--accent-celadon);
+            border-color: var(--accent-celadon);
+            color: #FFFFFF;
+        }
+
+        /* ==========================================
+           交通與住宿速查分頁
+           ========================================== */
+        .info-card {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-warm);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .info-card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.15rem;
+            color: var(--primary-brick);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 11px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: opacity 0.18s ease;
+        }
+        .action-link:hover { opacity: 0.9; }
+        .btn-green { background: var(--accent-celadon); color: #FFFFFF; }
+        .btn-brick { background: var(--primary-brick); color: #FFFFFF; }
+        .btn-ink { background: var(--text-ink); color: #FFFFFF; }
+        .btn-outline {
+            background: var(--bg-paper);
+            color: var(--primary-brick);
+            border: 1.5px solid rgba(140, 45, 25, 0.4);
+        }
+
+        .bus-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .bus-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            background: var(--bg-paper);
+            border: 1.5px solid var(--border-warm);
+            text-decoration: none;
+            color: var(--text-ink);
+            transition: border-color 0.18s ease, background 0.18s ease;
+        }
+        .bus-item:hover {
+            border-color: var(--primary-brick);
+            background: var(--bg-warm);
+        }
+
+        .bus-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .bus-badge {
+            padding: 4px 9px;
+            border-radius: 8px;
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+        }
+
+        .bus-title { font-weight: 800; font-size: 0.92rem; }
+        .bus-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+        .bus-go { color: var(--primary-brick); font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
+
+        .tips-list {
+            margin: 0;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* ==========================================
+           深度導覽彈窗 (Modal, z-index: 1000)
+           ========================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(20, 18, 16, 0.62);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        @media (min-width: 640px) {
+            .modal-backdrop { align-items: center; padding: 16px; }
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-panel {
+            background: var(--bg-paper);
+            width: 100%;
+            max-width: 650px;
+            max-height: 92vh;
+            border-radius: 22px 22px 0 0;
+            border: 1.5px solid var(--border-warm);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(18px);
+            transition: transform 0.22s ease;
+        }
+        @media (min-width: 640px) {
+            .modal-panel { border-radius: 22px; }
+        }
+        .modal-backdrop.open .modal-panel {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 16px 18px 12px 18px;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-warm);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-kicker {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--primary-brick);
+            margin-bottom: 3px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-ink);
+            line-height: 1.3;
+        }
+
+        .close-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: #EFE8DC;
+            color: var(--text-ink);
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .close-btn:hover { background: #E2D6C3; }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-box {
+            background: #FFFFFF;
+            border: 1px solid var(--border-warm);
+            border-radius: 14px;
+            padding: 13px 15px;
+        }
+        .modal-box.box-green {
+            background: #F2F7F4;
+            border-color: #CBE0D5;
+        }
+        .modal-box.box-warm {
+            background: #FFFDF8;
+        }
+
+        .modal-box h3 {
+            margin: 0 0 6px 0;
+            font-size: 0.96rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-box p {
+            margin: 0;
+            font-size: 0.92rem;
+            text-align: justify;
+        }
+
+        .modal-box ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.92rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .modal-footer {
+            padding: 12px 18px;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-warm);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        @media (min-width: 500px) {
+            .modal-footer { grid-template-columns: 1fr 1fr; }
+        }
+
+        .modal-btn-visit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: 2px solid var(--accent-celadon);
+            background: #FFFFFF;
+            color: var(--accent-celadon);
+        }
+        .modal-btn-visit.visited {
+            background: var(--accent-celadon);
+            color: #FFFFFF;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            z-index: 1100;
+            background: var(--text-ink);
+            color: #FFFFFF;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 頂部標題列（隨捲動自然收起，不遮擋手機畫面） -->
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand">
+                    <span class="brand-badge serif">鹿</span>
+                    <div>
+                        <h1 class="serif">鹿港三天二夜・知性散步互動導覽</h1>
+                        <p>2026/12/14(一)–12/16(三)・不進廟宇・長輩慢遊版</p>
+                    </div>
+                </div>
+
+                <!-- 三段字體大小切換 -->
+                <div class="font-switcher" role="group" aria-label="字體大小切換">
+                    <button type="button" class="font-btn" id="btn-font-normal" onclick="setFontSize('normal')">標準</button>
+                    <button type="button" class="font-btn" id="btn-font-large" onclick="setFontSize('large')">大字</button>
+                    <button type="button" class="font-btn" id="btn-font-xlarge" onclick="setFontSize('xlarge')">特大字</button>
+                </div>
+            </div>
+
+            <!-- 探索進度條 -->
+            <div class="progress-wrap">
+                <div class="progress-track">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+                <span id="progress-text" class="progress-text">已探索 0 / 26 處</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 唯一固定於頂部的超精簡單行分頁列 (~44px) -->
+    <div class="sticky-nav-bar">
+        <div class="container">
+            <nav class="nav-tabs" aria-label="行程分頁">
+                <button type="button" class="tab-btn" data-tab="map" onclick="switchTab('map')">🗺️ 地圖</button>
+                <button type="button" class="tab-btn" data-tab="day1" onclick="switchTab('day1')">Day 1 (一)</button>
+                <button type="button" class="tab-btn" data-tab="day2" onclick="switchTab('day2')">Day 2 (二)</button>
+                <button type="button" class="tab-btn" data-tab="day3" onclick="switchTab('day3')">Day 3 (三)</button>
+                <button type="button" class="tab-btn" data-tab="info" onclick="switchTab('info')">🚌 交通</button>
+            </nav>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- ==========================================
+             分頁 1：手繪散步地圖（同一底圖切換 參觀版 / 美食版）
+             ========================================== -->
+        <section id="map-section">
+            <div class="map-controls">
+                <!-- 第 1 行：雙模式切換 + 放大 + 全螢幕 / 關閉 -->
+                <div class="toolbar-row">
+                    <div class="mode-group" role="tablist" aria-label="地圖模式切換">
+                        <button type="button" id="btn-mode-sight" class="mode-btn active-sight" onclick="setMapMode('sight')">🏛️ 參觀版</button>
+                        <button type="button" id="btn-mode-food" class="mode-btn" onclick="setMapMode('food')">🍜 美食版</button>
+                    </div>
+                    <div class="action-group">
+                        <button type="button" id="btn-zoom-toggle" class="tool-btn" onclick="toggleMapZoom()">🔍 放大</button>
+                        <button type="button" id="btn-fs-open" class="tool-btn" onclick="toggleMapFullscreen(true)">⛶ 全螢幕</button>
+                        <button type="button" class="btn-fs-close" onclick="toggleMapFullscreen(false)">✕ 關閉</button>
+                    </div>
+                </div>
+
+                <!-- 第 2 行：路線篩選 -->
+                <div class="toolbar-row">
+                    <div id="map-filter-group" class="filter-group"></div>
+                </div>
+            </div>
+
+            <!-- 手繪水彩風格 SVG 地圖 -->
+            <div class="map-viewport" id="map-viewport">
+                <div class="map-canvas-wrap" id="map-canvas-wrap">
+                    <svg id="lukang-map" viewBox="0 0 800 960" role="img" aria-label="鹿港三天二夜手繪散步地圖">
+                        <defs>
+                            <radialGradient id="parchmentBg" cx="50%" cy="45%" r="72%">
+                                <stop offset="0%" stop-color="#FFFDF8" />
+                                <stop offset="100%" stop-color="#F2E6D0" />
+                            </radialGradient>
+                            <filter id="pinShadow" x="-15%" y="-15%" width="130%" height="130%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#4A3426" flood-opacity="0.22"/>
+                            </filter>
+                            <marker id="arrow-day1" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                                <path d="M 1 1 L 11 6 L 1 11 z" fill="#1A6B6A" stroke="#FFFDF8" stroke-width="1"/>
+                            </marker>
+                            <marker id="arrow-day2" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                                <path d="M 1 1 L 11 6 L 1 11 z" fill="#C85A17" stroke="#FFFDF8" stroke-width="1"/>
+                            </marker>
+                            <marker id="arrow-day3" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                                <path d="M 1 1 L 11 6 L 1 11 z" fill="#556B2F" stroke="#FFFDF8" stroke-width="1"/>
+                            </marker>
+                        </defs>
+
+                        <!-- 圖層 1：固定底圖（宣紙、水岸、街區、幹道） -->
+                        <g id="base-map-layer">
+                            <rect x="0" y="0" width="800" height="960" rx="20" fill="url(#parchmentBg)" />
+                            <rect x="12" y="12" width="776" height="936" rx="14" fill="none" stroke="#D4C2A8" stroke-width="2" stroke-dasharray="8 5" />
+
+                            <!-- 西側水岸：舊鹿港溪 -->
+                            <path d="M 40,85 C 26,250 54,410 38,590 C 26,740 50,850 40,925" fill="none" stroke="#B7D7E2" stroke-width="22" stroke-linecap="round" opacity="0.72" />
+                            <path d="M 40,85 C 26,250 54,410 38,590 C 26,740 50,850 40,925" fill="none" stroke="#7FB3C4" stroke-width="2" stroke-dasharray="10 8" opacity="0.8" />
+                            <text x="40" y="380" fill="#4C7A89" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 40 380)">舊鹿港溪（西側水岸）</text>
+
+                            <!-- 柔和街區水彩底色塊 -->
+                            <rect x="74" y="220" width="320" height="285" rx="24" fill="#DCECE8" opacity="0.45" />
+                            <rect x="74" y="340" width="356" height="430" rx="24" fill="#FDECD6" opacity="0.42" stroke="#E8C69B" stroke-width="1.5" stroke-dasharray="6 4" />
+                            <rect x="460" y="485" width="295" height="315" rx="24" fill="#F2E2D9" opacity="0.45" />
+
+                            <!-- 縱貫中央主幹道：中山路 (x = 435) -->
+                            <path d="M 435,95 L 435,925" stroke="#E5D5BC" stroke-width="26" stroke-linecap="round" />
+                            <path d="M 435,95 L 435,925" stroke="#C7B08E" stroke-width="1.5" stroke-dasharray="7 6" />
+                            <g transform="translate(435, 310)">
+                                <rect x="-14" y="-40" width="28" height="80" rx="8" fill="#8C2D19" />
+                                <text x="0" y="-16" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">中</text>
+                                <text x="0" y="5" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">山</text>
+                                <text x="0" y="26" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">路</text>
+                            </g>
+
+                            <!-- 橫向幹道 1：介壽路三段 (y = 185) -->
+                            <path d="M 70,185 L 755,185" stroke="#EAE0CC" stroke-width="14" stroke-linecap="round" />
+                            <rect x="652" y="174" width="84" height="22" rx="6" fill="#7D6B5D" />
+                            <text x="694" y="189" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">介壽路三段</text>
+
+                            <!-- 橫向幹道 2：民權路 (y = 500) -->
+                            <path d="M 70,500 L 755,500" stroke="#EAE0CC" stroke-width="15" stroke-linecap="round" />
+                            <rect x="678" y="489" width="64" height="22" rx="6" fill="#7D6B5D" />
+                            <text x="710" y="504" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">民權路</text>
+
+                            <!-- 橫向幹道 3：民族路 (y = 635) -->
+                            <path d="M 70,635 L 755,635" stroke="#EAE0CC" stroke-width="15" stroke-linecap="round" />
+                            <rect x="688" y="624" width="64" height="22" rx="6" fill="#7D6B5D" />
+                            <text x="720" y="639" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">民族路</text>
+
+                            <!-- 橫向幹道 4：公園一路 (y = 745) -->
+                            <path d="M 70,745 L 420,745" stroke="#EAE0CC" stroke-width="13" stroke-linecap="round" />
+                            <rect x="78" y="734" width="66" height="21" rx="6" fill="#7D6B5D" />
+                            <text x="111" y="749" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">公園一路</text>
+
+                            <!-- 橫向幹道 5：三民路 (y = 865) -->
+                            <path d="M 70,865 L 755,865" stroke="#EAE0CC" stroke-width="15" stroke-linecap="round" />
+                            <rect x="688" y="854" width="64" height="22" rx="6" fill="#7D6B5D" />
+                            <text x="720" y="869" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">三民路</text>
+
+                            <!-- 頂部緞帶標題 -->
+                            <g transform="translate(365, 48)">
+                                <path d="M-225,-20 L225,-20 L238,0 L225,20 L-225,20 L-238,0 Z" fill="#8C2D19" filter="url(#pinShadow)" />
+                                <text id="map-ribbon-title" x="0" y="6" text-anchor="middle" fill="#FFFDF8" font-size="19" font-weight="900" letter-spacing="1.5">鹿港三天二夜・參觀版散步地圖</text>
+                            </g>
+
+                            <!-- 指北針 -->
+                            <g transform="translate(730, 62)">
+                                <circle cx="0" cy="0" r="25" fill="#FFFDF8" stroke="#A87324" stroke-width="2" />
+                                <polygon points="0,-19 5,-3 0,-7 -5,-3" fill="#8C2D19" />
+                                <polygon points="0,19 5,3 0,7 -5,3" fill="#A87324" opacity="0.45" />
+                                <text x="0" y="-29" text-anchor="middle" fill="#8C2D19" font-size="12" font-weight="900">北 N</text>
+                                <text x="0" y="36" text-anchor="middle" fill="#8A7968" font-size="10.5" font-weight="700">南</text>
+                                <text x="-33" y="4" text-anchor="middle" fill="#8A7968" font-size="10.5" font-weight="700">西</text>
+                                <text x="33" y="4" text-anchor="middle" fill="#8A7968" font-size="10.5" font-weight="700">東</text>
+                            </g>
+
+                            <!-- 東西側提示 -->
+                            <text x="74" y="92" fill="#7D6B5D" font-size="12" font-weight="700">◀ 中山路西側（老街・第一市場・民宿）</text>
+                            <text x="685" y="92" text-anchor="end" fill="#7D6B5D" font-size="12" font-weight="700">中山路東側（乘車處・文物館・九曲巷）▶</text>
+                        </g>
+
+                        <!-- 圖層 2：雙層高對比路線層（底圖之上、地標之下） -->
+                        <g id="route-layer"></g>
+
+                        <!-- 圖層 3：永遠顯示的兩大錨點（小五民宿 & 鹿港乘車處） -->
+                        <g id="anchors-layer">
+                            <g class="map-pin" onclick="openModal('spot-stay')" transform="translate(180, 135)">
+                                <circle r="21" fill="#FFFFFF" stroke="#8C2D19" stroke-width="3.5" filter="url(#pinShadow)" />
+                                <text y="7" text-anchor="middle" font-size="19">🏡</text>
+                                <rect x="-48" y="24" width="96" height="23" rx="7" fill="#8C2D19" />
+                                <text y="40" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">小五民宿</text>
+                            </g>
+
+                            <g class="map-pin" onclick="openModal('spot-bus')" transform="translate(585, 135)">
+                                <circle r="21" fill="#FFFFFF" stroke="#2C241E" stroke-width="3.5" filter="url(#pinShadow)" />
+                                <text y="7" text-anchor="middle" font-size="19">🚌</text>
+                                <rect x="-56" y="24" width="112" height="23" rx="7" fill="#2C241E" />
+                                <text y="40" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">鹿港乘車處</text>
+                            </g>
+                        </g>
+
+                        <!-- 圖層 4：動態地標與步驟編號層 -->
+                        <g id="pins-layer"></g>
+                        <g id="steps-layer"></g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 圖例與操作說明 -->
+            <div class="map-legend">
+                <div class="legend-items">
+                    <span class="legend-item" style="color: #1A6B6A;"><span class="legend-line"></span> Day 1 北鹿港</span>
+                    <span class="legend-item" style="color: #C85A17;"><span class="legend-line"></span> Day 2 中南鹿港</span>
+                    <span class="legend-item" style="color: #556B2F;"><span class="legend-line"></span> Day 3 市場收尾</span>
+                </div>
+                <div>💡 <strong>操作提示：</strong>點選地圖上<strong>任一地標</strong>即可開啟深度導覽；手機閱讀推薦點擊<strong>「⛶ 全螢幕」</strong>或<strong>「🔍 放大」</strong>。</div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             分頁 2–4：每日行程卡片列表
+             ========================================== -->
+        <div id="spots-container" class="hidden"></div>
+
+        <!-- ==========================================
+             分頁 5：交通與住宿速查
+             ========================================== -->
+        <section id="info-section" class="hidden">
+            <div class="info-card">
+                <h2 class="serif">🏡 住宿資訊：小五民宿</h2>
+                <p style="margin: 0 0 6px 0;"><strong>地址：</strong>彰化縣鹿港鎮郭厝巷 140 號</p>
+                <p style="margin: 0 0 6px 0;"><strong>入住／退房：</strong>12/14（一）15:00 入住 ｜ 12/16（三）中午前退房寄放行李</p>
+                <p style="margin: 0;"><strong>步行時間：</strong>鹿港乘車處 11 分 ｜ 第一市場 16 分 ｜ 民俗文物館 19 分</p>
+                <div class="btn-row">
+                    <a href="tel:0966224366" class="action-link btn-green">📞 撥打民宿：0966-224366</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query=鹿港+小五民宿+郭厝巷140號" target="_blank" rel="noopener noreferrer" class="action-link btn-outline">📍 Google 地圖導航</a>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2 class="serif">🚌 對外公車速查（鹿港乘車處上下車）</h2>
+                <p style="margin: 0 0 10px 0; font-size: 0.86rem; color: var(--text-muted);">
+                    上下車地點：<strong>鹿港乘車處（彰化客運鹿港站）</strong>｜彰化縣鹿港鎮正興路 96 號
+                </p>
+                <div class="btn-row" style="margin-top: 0;">
+                    <a href="https://www.google.com/maps/search/?api=1&query=彰化客運鹿港乘車處+正興路96號" target="_blank" rel="noopener noreferrer" class="action-link btn-ink">📍 鹿港乘車處導航</a>
+                    <a href="tel:047772611" class="action-link btn-outline">📞 彰化客運鹿港站：04-7772611</a>
+                </div>
+
+                <div class="bus-list">
+                    <a href="https://www.taiwanbus.tw/eBUSPage/Query/QueryResult.aspx?rno=69000&rn=16085" target="_blank" rel="noopener noreferrer" class="bus-item">
+                        <div class="bus-left">
+                            <span class="bus-badge" style="background: #8C2D19;">6900</span>
+                            <div>
+                                <div class="bus-title">彰化客運：往彰化火車站</div>
+                                <div class="bus-sub">班次最密集・點擊開啟公路客運即時動態</div>
+                            </div>
+                        </div>
+                        <span class="bus-go">查詢 ↗</span>
+                    </a>
+
+                    <a href="https://www.taiwanbus.tw/eBUSPage/Query/QueryResult.aspx?rno=69330&rn=16085" target="_blank" rel="noopener noreferrer" class="bus-item">
+                        <div class="bus-left">
+                            <span class="bus-badge" style="background: #2F6B57;">6933</span>
+                            <div>
+                                <div class="bus-title">彰化客運：往台中火車站</div>
+                                <div class="bus-sub">經彰化站・點擊開啟公路客運即時動態</div>
+                            </div>
+                        </div>
+                        <span class="bus-go">查詢 ↗</span>
+                    </a>
+
+                    <a href="https://www.taiwanbus.tw/eBUSPage/Query/QueryResult.aspx?rno=69360&rn=16085" target="_blank" rel="noopener noreferrer" class="bus-item">
+                        <div class="bus-left">
+                            <span class="bus-badge" style="background: #A87324;">6936 / 6936A</span>
+                            <div>
+                                <div class="bus-title">台灣好行 鹿港祈福線・往高鐵台中站</div>
+                                <div class="bus-sub" style="color: #8C2D19; font-weight: 700;">6936A 行駛國道不可站立，請提早 30 分鐘排隊</div>
+                            </div>
+                        </div>
+                        <span class="bus-go">查詢 ↗</span>
+                    </a>
+
+                    <a href="https://www.taiwanbus.tw/eBUSPage/Query/QueryResult.aspx?rno=90180&rn=16085" target="_blank" rel="noopener noreferrer" class="bus-item">
+                        <div class="bus-left">
+                            <span class="bus-badge" style="background: #2C241E;">9018</span>
+                            <div>
+                                <div class="bus-title">中鹿客運：往台中車站</div>
+                                <div class="bus-sub">點擊開啟公路客運即時動態與班表</div>
+                            </div>
+                        </div>
+                        <span class="bus-go">查詢 ↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2 class="serif">🧣 12 月行前貼心叮嚀</h2>
+                <ul class="tips-list">
+                    <li><strong>東北季風防風：</strong>12 月中旬鹿港風強，除了防風外套，務必備妥<strong>防風帽與薄圍巾</strong>，避免巷口吹風頭痛。</li>
+                    <li><strong>敬老證件必帶：</strong>隨身攜帶<strong>身分證／敬老證件</strong>，購買民俗文物館半票與搭公車皆可使用。</li>
+                    <li><strong>市場多現金：</strong>第一市場攤商幾乎只收現金，請提前多備<strong>百元鈔與零錢</strong>。</li>
+                    <li><strong>體力與計程車：</strong>紅磚老街路面略不平，請穿防滑步鞋；若下午走累了，隨時可攔短程計程車保留體力。</li>
+                    <li><strong>公車提早候車：</strong>12/16（三）下午平日班次較疏，建議<strong>提早 30 分鐘</strong>至鹿港乘車處候車，不趕末班車。</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         深度導覽彈窗 (Modal, z-index: 1000)
+         ========================================== -->
+    <div id="guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div>
+                    <div id="modal-kicker" class="modal-kicker"></div>
+                    <h2 id="modal-title" class="serif"></h2>
+                    <div id="modal-tags" class="tag-list" style="margin: 6px 0 0 0;"></div>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal()" aria-label="關閉視窗">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <section class="modal-box">
+                    <h3 class="serif" style="color: var(--primary-brick);">📖 知性導覽 ／ 特色介紹</h3>
+                    <p id="modal-story"></p>
+                </section>
+
+                <section class="modal-box box-green">
+                    <h3 class="serif" style="color: var(--accent-celadon);">👀 現場必看 ／ 必點亮點</h3>
+                    <ul id="modal-details"></ul>
+                </section>
+
+                <section class="modal-box box-warm">
+                    <h3 class="serif" style="color: var(--accent-gold);">ℹ️ 地址・營業時間・票價</h3>
+                    <p id="modal-info"></p>
+                </section>
+            </div>
+
+            <div class="modal-footer">
+                <a id="btn-map-nav" href="#" target="_blank" rel="noopener noreferrer" class="action-link btn-brick">
+                    📍 Google 地圖導航
+                </a>
+                <button type="button" id="btn-modal-visit" class="modal-btn-visit" onclick="toggleVisitedFromModal()">
+                    ✓ 標記已探索
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==========================================
+        // 1. 完整景點與美食導覽資料庫（共 26 處可探索 + 2 錨點）
+        // ==========================================
+        const SPOTS_DB = {
+            // --- 固定錨點 ---
+            'spot-stay': {
+                id: 'spot-stay', trackable: false,
+                dayLabel: '住宿據點｜北鹿港', time: '12/14 15:00 入住',
+                name: '小五民宿', tags: ['郭厝巷140號', '北鹿港'], indoor: true,
+                story: '三天二夜的溫暖據點！位於北鹿港郭厝巷內，環境清幽、避開中山路車潮。步行至鹿港乘車處約 11 分鐘、第一市場約 16 分鐘、民俗文物館約 19 分鐘。',
+                details: ['聯絡電話：0966-224366（可於「🚌 交通」分頁一鍵撥號）。', '12/16 中午前退房可寄放行李，輕裝吃午餐再回來拿。'],
+                info: '地址：彰化縣鹿港鎮郭厝巷 140 號｜電話：0966-224366。',
+                mapQuery: '鹿港 小五民宿 郭厝巷140號'
+            },
+            'spot-bus': {
+                id: 'spot-bus', trackable: false,
+                dayLabel: '交通樞紐｜中山路北段', time: '對外公車上下車點',
+                name: '鹿港乘車處（彰化客運鹿港站）', tags: ['正興路96號', '對外公車'], indoor: false,
+                story: '鹿港沒有火車站，對外客運（6900、6933、9018）與台灣好行（6936、6936A）皆集中於此。從小五民宿步行過來約 11 分鐘。',
+                details: ['6936A 行駛國道不可站立，請提早 30 分鐘排隊。', '即時動態連結請見上方「🚌 交通」分頁。'],
+                info: '地址：彰化縣鹿港鎮正興路 96 號｜電話：04-7772611。',
+                mapQuery: '彰化客運鹿港乘車處 正興路96號'
+            },
+
+            // --- 參觀景點（11 處） ---
+            'spot-guihua': {
+                id: 'spot-guihua', day: 'day1', trackable: true,
+                dayLabel: 'Day 1｜12/14（一）北鹿港', time: '15:30–16:00',
+                name: '桂花巷藝術村', tags: ['日治宿舍', '中山路西側'], indoor: false,
+                summary: '日治昭和年間官員宿舍群改建，夕陽斜照木造長廊最為迷人。',
+                story: '原為日治昭和年間興建的官員與警察宿舍群，保留濃厚日式木造黑瓦風貌。「桂花巷」之名源於清代貿易繁盛期沿岸遍植桂花。如今轉型為傳統工藝師工作坊，傍晚遊客漸散，漫步其間格外愜意。',
+                details: ['欣賞日式木造「雨淋板」牆面與黑瓦屋頂。', '週一午後部分工作室可能休館，以外觀散步拍照為主。'],
+                info: '地址：彰化縣鹿港鎮桂花巷｜08:00–18:30｜免費參觀（建議 17:00 日落前造訪）。',
+                mapQuery: '鹿港桂花巷藝術村'
+            },
+            'spot-hall': {
+                id: 'spot-hall', day: 'day1', trackable: true,
+                dayLabel: 'Day 1｜12/14（一）北鹿港', time: '16:00–16:20',
+                name: '鹿港公會堂（外觀）', tags: ['1928年落成', '西式建築'], indoor: false,
+                summary: '建於 1928 年的西式集會空間，見證鹿港步入近代城鎮的歷史層次。',
+                story: '落成於 1928 年（昭和 3 年），昔日為鹿港最大西式公共集會場所，前身為清代「廈郊」會館舊址。融合西式圓拱、洗石子牆面與對稱立面，與一旁紅磚老街形成時代對話。',
+                details: ['仰望大門上方的西式山牆與圓拱窗造型。', '週一室內展館休館，本行程以外觀欣賞與廣場拍照為主。'],
+                info: '地址：彰化縣鹿港鎮埔頭街 72 號｜戶外廣場全天開放（室內週一休館）｜免費。',
+                mapQuery: '鹿港公會堂'
+            },
+            'spot-well': {
+                id: 'spot-well', day: 'day1', trackable: true,
+                dayLabel: 'Day 1｜12/14（一）北鹿港', time: '16:20–17:00',
+                name: '瑤林街・埔頭街・半邊井', tags: ['全台首座古蹟保存區', '敦親睦鄰'], indoor: false,
+                summary: '清代船頭行雲集的紅磚老街，在「半邊井」看見古人敦親睦鄰的胸懷。',
+                story: '瑤林街與埔頭街是台灣第一個古蹟保存區，保留經典長條型街屋。瑤林街 12 號「三槐挺秀」王家宅前的「半邊井」，屋主刻意將圍牆築於井口中央，一半自用、一半供鄰居與旅人免費取水，展現古人溫厚美德。',
+                details: ['抬頭看各戶古厝門楣堂號，認識家族淵源。', '紅磚路面略微不平，請慢步留意腳下。'],
+                info: '地址：彰化縣鹿港鎮瑤林街 12 號（半邊井）及埔頭街一帶｜全天開放｜免費。',
+                mapQuery: '鹿港半邊井'
+            },
+            'spot-gate': {
+                id: 'spot-gate', day: 'day1', trackable: true,
+                dayLabel: 'Day 1｜12/14（一）北鹿港', time: '17:00–17:20',
+                name: '後車巷隘門', tags: ['清道光10年', '防禦遺跡'], indoor: false,
+                summary: '鹿港唯一保存最完整的清代隘門，門楣「門迎後車」歷經近兩百年。',
+                story: '建於清道光十年（1839 年），是昔日防盜防械鬥的治安防線，夜晚關閉木門以保鄰里平安。門楣上「門迎後車」四字歷經近兩百年依然清晰。',
+                details: ['細看石刻「門迎後車」與門框兩側舊時石造門臼。', '由此順路往南即可經過鶴棲別墅前往第一市場。'],
+                info: '地址：彰化縣鹿港鎮後車巷｜全天開放｜免費參觀。',
+                mapQuery: '鹿港後車巷隘門'
+            },
+            'spot-heqi': {
+                id: 'spot-heqi', day: 'day1', trackable: true,
+                dayLabel: 'Day 1｜12/14（一）北鹿港', time: '17:20–17:45',
+                name: '鶴棲別墅（外觀）', tags: ['閩洋合璧', '富商宅第'], indoor: false,
+                summary: '清末留日富商王煌故居，正面巴洛克西洋拱廊與內部閩南合院交織。',
+                story: '原為清末留日富商王煌故居，正面為西洋巴洛克半圓拱廊，內部則是傳統閩南合院，是見證清末邁向日治建築美學的代表作。',
+                details: ['欣賞紅磚與洗石子交織的半圓拱柱廊立面。', '週一傍晚欣賞外觀即可，順路往南至第一市場用晚餐。'],
+                info: '地址：彰化縣鹿港鎮後車巷 8 號｜週一休館（外觀全天可賞）｜免費。',
+                mapQuery: '鹿港鶴棲別墅'
+            },
+            'spot-museum': {
+                id: 'spot-museum', day: 'day2', trackable: true,
+                dayLabel: 'Day 2｜12/15（二）中南鹿港', time: '09:00–11:00',
+                name: '鹿港民俗文物館', tags: ['辜家大宅', '室內避風', '中山路東側'], indoor: true,
+                summary: '原辜家氣派巴洛克洋樓與清代古風樓，典藏六千件百年生活文物。',
+                story: '原為「鹿港辜家」私人宅邸，1973 年捐出成立博物館。正面為 1919 年落成的巴洛克「洋樓」，後方為清代閩南「古風樓」。館內典藏超過六千件清末民初生活文物，從花轎、刺繡到紅眠床一應俱全。',
+                details: ['欣賞洋樓拱廊、一樓宴客大廳與古風樓紅眠床。', '全館室內避風且有座椅，適合長輩慢慢參觀歇腳。'],
+                info: '地址：彰化縣鹿港鎮館前街 88 號｜09:00–17:00（週一休館）｜全票 130 元、半票 70 元（帶敬老證件）。',
+                mapQuery: '鹿港民俗文物館'
+            },
+            'spot-ding': {
+                id: 'spot-ding', day: 'day2', trackable: true,
+                dayLabel: 'Day 2｜12/15（二）中南鹿港', time: '11:00–11:25',
+                name: '丁家古厝', tags: ['進士宅第', '三坎三進', '中山路東側'], indoor: true,
+                summary: '清光緒進士丁壽泉家族宅第，緊鄰民俗文物館，內藏七十公尺深合院。',
+                story: '就在民俗文物館旁、中山路東側，是清光緒進士丁壽泉家族宅第。外觀為日治洋風街屋，踏進大門後完整保留清代「三坎三進二院」閩南合院格局，縱深七十餘公尺。',
+                details: ['抬頭看正廳懸掛的「進士」匾額。', '走過深長天井與穿廊，體會古宅通風採光的智慧。'],
+                info: '地址：彰化縣鹿港鎮中山路 130、132、134 號｜免費參觀。',
+                mapQuery: '鹿港丁家古厝'
+            },
+            'spot-jiuqu': {
+                id: 'spot-jiuqu', day: 'day2', trackable: true,
+                dayLabel: 'Day 2｜12/15（二）中南鹿港', time: '11:25–12:00',
+                name: '九曲巷・十宜樓・意樓', tags: ['防九降風', '文人雅集', '中山路東側'], indoor: false,
+                summary: '彎曲紅磚巷阻擋東北季風，串聯文人跑馬樓「十宜樓」與古錢窗「意樓」。',
+                story: '九曲巷以「金盛巷」保存最完整，蜿蜒紅磚巷道具有防盜、阻擋冬季「九降風」與聚財三大智慧。巷內「十宜樓」是連接兩側樓房的跑馬樓，昔日文人吟詩品茗處；鄰近「意樓」以古錢紋圓窗聞名。',
+                details: ['走進巷內感受風勢確實比大馬路緩和許多。', '仰望十宜樓橫跨巷道的木造空橋與意樓古錢圓窗。'],
+                info: '地址：彰化縣鹿港鎮金盛巷一帶（民族路至三民路之間）｜全天開放｜免費。',
+                mapQuery: '鹿港十宜樓'
+            },
+            'spot-moru': {
+                id: 'spot-moru', day: 'day2', trackable: true,
+                dayLabel: 'Day 2｜12/15（二）中南鹿港', time: '14:30–15:00',
+                name: '摸乳巷', tags: ['君子巷', '防火通道', '西南側'], indoor: false,
+                summary: '最窄處僅約 70 公分的紅磚防火巷，兩人相遇須側身禮讓的「君子巷」。',
+                story: '正式名稱為菜園路 38 巷，長約 80 公尺、最窄處僅約 70 公分，原為兩戶長條街屋間的防火與排水巷，也能阻擋海風灌入。因兩人相遇須側身禮讓，古稱「君子巷」。',
+                details: ['抬頭欣賞兩側高聳紅磚牆構成的「一線天」。', '留意巷口牆面的趣味歷史解說牌。'],
+                info: '地址：彰化縣鹿港鎮菜園路 38 巷｜全天開放｜免費參觀。',
+                mapQuery: '鹿港摸乳巷'
+            },
+            'spot-hexing': {
+                id: 'spot-hexing', day: 'day2', trackable: true,
+                dayLabel: 'Day 2｜12/15（二）中南鹿港', time: '15:00–15:45',
+                name: '和興青創基地＆百年甕牆', tags: ['老屋新生', '清代甕牆', '中山路東側'], indoor: false,
+                summary: '日治派出所宿舍群活化，園區內藏有珍貴百年清代紹興酒「甕牆」。',
+                story: '由日治時期「和興派出所」八棟歷史宿舍群活化而成，融合紅磚老屋與質感小店。園區內保存一面珍貴百年「甕牆」——以清代商船載回的紹興酒空甕堆疊而成，既堅固又象徵昔日大戶財力。',
+                details: ['必看園區內以清代紹興酒甕堆砌的「百年甕牆」。', '園區內設有座椅與綠意中庭，逛起來輕鬆無負擔。'],
+                info: '地址：彰化縣鹿港鎮中山路 108-8 號｜10:00–20:00（週一休園）｜免費參觀。',
+                mapQuery: '鹿港和興青創基地'
+            },
+            'spot-mayor': {
+                id: 'spot-mayor', day: 'day2', trackable: true,
+                dayLabel: 'Day 2｜12/15（二）中南鹿港', time: '15:45–16:30',
+                name: '街長宿舍（鹿港鎮史館）', tags: ['1935年官舍', '室內避風', '中山路西側'], indoor: true,
+                summary: '建於 1935 年的和洋折衷木造官舍，清幽空間細看鹿港百年老照片。',
+                story: '建於 1935 年（昭和 10 年），為日治時期鹿港街長官舍，完整保有日式玄關、榻榻米和室與緣側走廊。現為「鹿港鎮史館」，透過珍貴老照片呈現鹿港百年變遷，空間清幽且可避風。',
+                details: ['欣賞日式黑瓦屋頂與典雅的緣側走廊。', '細看館內百年老照片，對照這兩天走過的街景。'],
+                info: '地址：彰化縣鹿港鎮民權路 160 巷 2 號｜週二至週五開放至 16:30（12:00–13:30 午休，週一休）｜免費。',
+                mapQuery: '鹿港鎮史館 街長宿舍'
+            },
+
+            // --- 美食（15 處） ---
+            'food-duck': {
+                id: 'food-duck', day: 'day1', trackable: true, isFood: true,
+                dayLabel: 'Day 1 週一晚｜第一市場', time: '18:00–19:30',
+                name: '大明路鴨肉冬粉', tags: ['無招牌隱藏版', '週二公休', '第一市場'], indoor: false,
+                summary: '無招牌在地隱藏版攤子，鴨肉不柴、皮 Q、冬粉份量足（週二休，務必今晚吃）。',
+                story: '藏身第一市場內的無招牌人氣攤位，清甜鴨骨湯頭搭配軟嫩 Q 皮鴨肉與飽足冬粉，是在地人晚餐首選。因星期二公休，特別排在星期一晚上品嚐。',
+                details: ['原味湯頭清甜，重口味推薦沾店家特製蒜蓉醬油。', '攤商僅收現金，請備妥百元鈔。'],
+                info: '地址：彰化縣鹿港鎮大明路第一市場內｜16:00–21:00（週二公休）｜銅板小吃價。',
+                mapQuery: '鹿港大明路鴨肉冬粉'
+            },
+            'food-papaya': {
+                id: 'food-papaya', day: 'day1', trackable: true, isFood: true,
+                dayLabel: 'Day 1 週一晚｜宵夜備選', time: '19:30 宵夜備選',
+                name: '金龍木瓜牛奶', tags: ['大明路9號', '吐司夾蛋'], indoor: false,
+                summary: '在地經典宵夜吃法：濃郁木瓜牛奶配「一面奶油、一面草莓果醬」吐司夾蛋。',
+                story: '位於大明路 9 號的在地老字號冷飲攤，除了香濃現打木瓜牛奶，最讓鹿港人念念不忘的隱藏吃法是點一份「吐司夾蛋」，吐司一面塗奶油、一面塗草莓果醬，鹹甜交織超涮嘴。',
+                details: ['必點組合：木瓜牛奶＋奶油草莓吐司夾蛋。', '營業至午夜，晚餐後散步順路買一杯很剛好。'],
+                info: '地址：彰化縣鹿港鎮大明路 9 號｜15:30–00:15｜銅板價。',
+                mapQuery: '鹿港金龍木瓜牛奶'
+            },
+            'food-mochi': {
+                id: 'food-mochi', day: 'day2', trackable: true, isFood: true,
+                dayLabel: 'Day 2 週二早（Day 3 可買伴手禮）', time: '07:30–09:00',
+                name: '阿婆麻糬舖', tags: ['中午前賣完', '銅板價', '第一市場'], indoor: false,
+                summary: '手工現包軟 Q 不甜膩，一顆不到 10 元，中午前就賣完！',
+                story: '第一市場清晨最具代表性的排隊小攤，阿婆手工現包傳統芝麻、綠豆等古早味麻糬，外皮軟嫩不黏牙，常常還沒到中午就銷售一空。',
+                details: ['Day 2 早上先買幾顆嚐鮮；Day 3 早上若要帶伴手禮務必提早順手買。'],
+                info: '地址：彰化縣鹿港鎮大明路 9 號｜07:20–12:00（售完為止）｜每顆不到 10 元。',
+                mapQuery: '鹿港阿婆麻糬舖'
+            },
+            'food-hanbin': {
+                id: 'food-hanbin', day: 'day2', trackable: true, isFood: true,
+                dayLabel: 'Day 2 週二早｜第一市場', time: '07:30–09:00',
+                name: '漢彬水晶餃', tags: ['百年老店', '週三公休', '只賣綜合'], indoor: false,
+                summary: '傳承百年只賣綜合湯：一次吃到水晶餃、蒸丸、水丸、扁食燕（週三休）。',
+                story: '創立逾百年的鹿港第一市場名店，只賣一碗「綜合湯」，裡面包含晶瑩 Q 彈的水晶餃、紮實蒸丸、水丸與扁食燕，湯頭清甜暖胃。因週三公休，特別安排週二早上享用。',
+                details: ['建議兩人合點一碗分食，留胃口吃旁邊的楊州肉圓。'],
+                info: '地址：彰化縣鹿港鎮民族路 189 號｜07:00–13:00（週三公休）｜銅板價。',
+                mapQuery: '鹿港漢彬水晶餃'
+            },
+            'food-yangzhou': {
+                id: 'food-yangzhou', day: 'day2', trackable: true, isFood: true,
+                dayLabel: 'Day 2 週二早｜第一市場', time: '07:30–09:00',
+                name: '楊州肉圓芋丸', tags: ['超過50年', '週一公休', '第一市場'], indoor: false,
+                summary: '逾 50 年老攤，油泡肉圓外皮 Q 彈、醬微甜帶蒜味，芋丸湯紮實濃郁。',
+                story: '在地經營超過半世紀的老攤，招牌油泡肉圓外皮 Q 彈不油膩，淋上微甜帶蒜香的特調醬汁；搭配真材實料的芋丸湯，是鹿港人最道地的早市美味。',
+                details: ['週一公休，排在週二早上剛剛好。', '推薦肉圓與芋丸湯各點一份兩人分食。'],
+                info: '地址：彰化縣鹿港鎮大明路（第一市場內）｜06:30–13:30（週一公休）｜銅板價。',
+                mapQuery: '鹿港楊州肉圓芋丸'
+            },
+            'food-rougeng': {
+                id: 'food-rougeng', day: 'day2', trackable: true, isFood: true,
+                dayLabel: 'Day 2 週二午｜公園一路', time: '12:00–13:00',
+                name: '肉羹泉（魷魚肉羹）', tags: ['60年老店', '公園一路41號'], indoor: true,
+                summary: '一甲子老字號魷魚肉羹，料有肉羹、魷魚、豬肉炸、香菇、筍絲；餐後安排午休。',
+                story: '傳承超過 60 年的肉羹泉位於公園一路上，招牌魷魚肉羹配料豐富澎湃，湯頭甘甜順口。午餐後 13:00–14:30 特別留白，建議就近咖啡館歇腳或搭計程車回民宿小睡。',
+                details: ['加一點桌上烏醋提香更順口。', '平日只營業至 14:30，中午 12:00 前後用餐最剛好。'],
+                info: '地址：彰化縣鹿港鎮公園一路 41 號｜週一至五 06:00–14:30，六日 06:00–18:30｜銅板價。',
+                mapQuery: '鹿港肉羹泉'
+            },
+            'food-migao': {
+                id: 'food-migao', day: 'day2', trackable: true, isFood: true,
+                dayLabel: 'Day 2 週二晚｜第一市場', time: '16:45–17:30',
+                name: '筒仔米糕＋蛤仔排骨湯', tags: ['18:00收攤', '先吃這攤'], indoor: false,
+                summary: '米糕粒粒分明淋蒜泥微辣，配鮮甜蛤仔排骨湯；18:00 就收攤務必先吃！',
+                story: '第一市場周圍的傍晚限定無名攤位，只在 15:45–18:00 擺攤。糯米蒸得粒粒分明，淋上蒜泥與一點辣醬，再配一碗熱呼呼的蛤仔排骨湯，是許多在地人下班必吃的暖心晚餐。',
+                details: ['務必先吃筒仔米糕（18:00 收攤），再去吃旁邊的肉圓林。'],
+                info: '地址：鹿港第一市場周圍｜15:45–18:00（售完提早收）｜銅板價。',
+                mapQuery: '鹿港第一市場 筒仔米糕'
+            },
+            'food-rouyuanlin': {
+                id: 'food-rouyuanlin', day: 'day2', trackable: true, isFood: true,
+                dayLabel: 'Day 2 週二晚｜第一市場', time: '17:30–18:30',
+                name: '肉圓林', tags: ['祖傳三代', '14:30才擺攤'], indoor: false,
+                summary: '祖傳三代在地名攤，下午 14:30 才開始擺攤，皮 Q 肉餡紮實。',
+                story: '位於大明路 6 號的肉圓林已傳承三代，與早市肉圓不同，專攻下午與晚餐時段。外皮 Q 彈滑順、內餡紮實飽滿，是 Day 2 晚餐的完美收尾。',
+                details: ['吃完筒仔米糕再散步過來點一顆肉圓加碗湯，份量剛剛好。'],
+                info: '地址：彰化縣鹿港鎮大明路 6 號｜14:30–20:00｜銅板價。',
+                mapQuery: '鹿港肉圓林'
+            },
+            'food-pigblood': {
+                id: 'food-pigblood', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三早｜第一市場', time: '07:30–09:00',
+                name: '老全豬血麵線', tags: ['週四公休', '大明路9號'], indoor: false,
+                summary: '豬血、大腸與紅麵線的古早味組合，在地人常配高麗菜飯。',
+                story: '大明路 9 號的老全豬血麵線是鹿港人清晨的活力來源，滑嫩豬血、軟爛大腸與紅麵線一同入口，香氣十足。因週四公休，週三早上正好有開。',
+                details: ['Day 3 早餐澱粉較多，建議挑 2–3 攤分食即可，不用硬撐。'],
+                info: '地址：彰化縣鹿港鎮大明路 9 號｜週一至五 07:00–13:00（週四公休）｜銅板價。',
+                mapQuery: '鹿港老全豬血麵線'
+            },
+            'food-wangwang': {
+                id: 'food-wangwang', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三早｜民族路', time: '07:30–09:00',
+                name: '王罔麵線糊', tags: ['百年老店', '白麵線小蝦米'], indoor: false,
+                summary: '只賣麵線糊，手工白麵線加小蝦米與蛋花熬湯，滑順好入口。',
+                story: '位於民族路 268 號，傳承近百年只專注賣一碗麵線糊。選用手工白麵線搭配小蝦米、赤肉塊與蛋花熬煮，口感滑順溫潤。',
+                details: ['可依口味加一點烏醋或辣油提味；與蚯蚓龍山麵線糊擇一或分食即可。'],
+                info: '地址：彰化縣鹿港鎮民族路 268 號｜05:30–19:00｜銅板價。',
+                mapQuery: '鹿港王罔麵線糊'
+            },
+            'food-qiuyin': {
+                id: 'food-qiuyin', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三早｜第一市場', time: '07:30–09:00',
+                name: '蚯蚓龍山麵線糊', tags: ['勾芡清爽', '民族路193號'], indoor: false,
+                summary: '就在第一市場旁，勾芡較清爽、肉塊紮實，深受在地長輩喜愛。',
+                story: '位於民族路 193 號的蚯蚓龍山麵線糊，與王罔並列鹿港兩大麵線糊代表。湯頭勾芡相對清爽不膩，醃漬過的赤肉塊鮮嫩入味。',
+                details: ['與王罔麵線糊兩家風格略有不同，可視步行順路擇一品嚐。'],
+                info: '地址：彰化縣鹿港鎮民族路 193 號｜週一至五 06:00–16:00｜銅板價。',
+                mapQuery: '鹿港蚯蚓龍山麵線糊'
+            },
+            'food-wagui': {
+                id: 'food-wagui', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三早｜公園一路', time: '09:00–09:30',
+                name: '碗粿世家', tags: ['週一公休', '銅板價'], indoor: false,
+                summary: '公園一路 45 號，全部品項不到 30 元，古早味純米碗粿綿密彈牙。',
+                story: '就在肉羹泉隔壁的碗粿世家，堅持古早味純米製作，淋上油蔥肉燥與蒜泥醬油，口感綿密彈牙且價格極為親民。',
+                details: ['視早上胃口彈性加碼，兩人分食一碗最剛好。'],
+                info: '地址：彰化縣鹿港鎮公園一路 45 號｜07:00–18:00（週一公休）｜每份不到 30 元。',
+                mapQuery: '鹿港碗粿世家'
+            },
+            'food-fenguo': {
+                id: 'food-fenguo', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三早｜第一市場', time: '09:00–09:30',
+                name: '源記粉粿冰', tags: ['手工粉粿', '發記已歇業'], indoor: false,
+                summary: '手工粉粿、米苔目、愛玉三種料只要 40 元（注意：發記粉粿冰已歇業）。',
+                story: '民族路 198 號的源記粉粿冰是鹿港在地老字號甜品，手工製作的黃粉粿軟 Q 帶淡淡甜香，搭配米苔目與愛玉淋上糖水，清爽解膩。',
+                details: ['12 月天氣微涼，可視當天氣溫決定是否品嚐或點去冰。', '提醒：另一家「發記粉粿冰」已歇業，別白跑喔！'],
+                info: '地址：彰化縣鹿港鎮民族路 198 號｜08:00–17:30｜三種料 40 元。',
+                mapQuery: '鹿港源記粉粿冰'
+            },
+            'food-linmingtang': {
+                id: 'food-linmingtang', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三午｜北鹿港超順路', time: '11:00–12:15',
+                name: '林明堂素食麵', tags: ['40年老店', '近小五民宿', '清爽好消化'], indoor: true,
+                summary: '就在北鹿港介壽路、離小五民宿很近！乾麵加手工豆包湯清爽無負擔。',
+                story: '飄香超過 40 年的林明堂素食麵位在北鹿港介壽路三段 66 號，退房寄放行李後散步過來只要幾分鐘。招牌乾麵搭配手工現做、湯頭清甜的豆包湯，清爽好消化，非常適合返程前享用。',
+                details: ['必點「乾麵＋豆包湯」經典組合，手工豆包吸滿清甜湯汁。'],
+                info: '地址：彰化縣鹿港鎮介壽路三段 66 號｜10:30–18:30｜乾麵加豆包湯約 40 元。',
+                mapQuery: '鹿港林明堂素食麵'
+            },
+            'food-laolongshi': {
+                id: 'food-laolongshi', day: 'day3', trackable: true, isFood: true,
+                dayLabel: 'Day 3 週三午｜伴手禮', time: '12:15–13:00',
+                name: '老龍師肉包（三民路）', tags: ['週一公休', '南鹿港伴手禮'], indoor: false,
+                summary: '香菇鮮肉包外皮鬆軟微甜、肉汁飽滿；位在南鹿港三民路，可視腳力決定。',
+                story: '鹿港在地人最推的香菇鮮肉包名店，外皮鬆軟帶微甜奶香，內餡多汁不膩。由於位在南鹿港三民路 117 號，距離北鹿港民宿與乘車處有一段路，建議爸媽視腳力決定或搭短程計程車往返。',
+                details: ['可採分工：一人先到鹿港乘車處旁稍坐，另一人取行李會合更省力。', '13:30 後至鹿港乘車處搭車返程。'],
+                info: '地址：彰化縣鹿港鎮三民路 117 號｜08:00–19:30（週一公休）｜銅板價。',
+                mapQuery: '鹿港老龍師肉包 三民路'
+            }
+        };
+
+        // ==========================================
+        // 2. 地圖座標（精準方位）與雙模式設定
+        // ==========================================
+        const SIGHT_PINS = [
+            // 中山路西側 (N→S)
+            { id: 'spot-guihua', x: 135, y: 265, icon: '🎨', label: '桂花巷藝術村', day: 'day1', color: '#1A6B6A' },
+            { id: 'spot-hall', x: 245, y: 285, icon: '🏛️', label: '鹿港公會堂', day: 'day1', color: '#1A6B6A', labelTop: true },
+            { id: 'spot-well', x: 330, y: 335, icon: '🏮', label: '瑤林街・半邊井', day: 'day1', color: '#1A6B6A' },
+            { id: 'spot-gate', x: 345, y: 415, icon: '🧱', label: '後車巷隘門', day: 'day1', color: '#1A6B6A' },
+            { id: 'spot-heqi', x: 345, y: 480, icon: '🏛️', label: '鶴棲別墅', day: 'day1', color: '#1A6B6A' },
+            { id: 'spot-mayor', x: 220, y: 520, icon: '🏯', label: '街長宿舍', day: 'day2', color: '#C85A17', labelTop: true },
+            { id: 'food-duck', x: 235, y: 655, icon: '🍲', label: '第一市場(美食區)', day: 'all', color: '#8C2D19', big: true },
+            { id: 'food-rougeng', x: 220, y: 745, icon: '🥣', label: '肉羹泉', day: 'day2', color: '#C85A17' },
+            { id: 'spot-moru', x: 255, y: 855, icon: '🧱', label: '摸乳巷', day: 'day2', color: '#C85A17' },
+            // 中山路東側 (N→S)
+            { id: 'food-linmingtang', x: 475, y: 185, icon: '🍜', label: '林明堂素食麵', day: 'day3', color: '#556B2F' },
+            { id: 'spot-hexing', x: 545, y: 525, icon: '🏺', label: '和興青創基地', day: 'day2', color: '#C85A17', labelTop: true },
+            { id: 'spot-ding', x: 535, y: 665, icon: '🏠', label: '丁家古厝', day: 'day2', color: '#C85A17' },
+            { id: 'spot-museum', x: 665, y: 665, icon: '🏰', label: '鹿港民俗文物館', day: 'day2', color: '#C85A17', big: true },
+            { id: 'spot-jiuqu', x: 585, y: 765, icon: '🌉', label: '九曲巷・十宜樓', day: 'day2', color: '#C85A17' },
+            { id: 'food-laolongshi', x: 635, y: 865, icon: '🥟', label: '老龍師肉包', day: 'day3', color: '#556B2F' }
+        ];
+
+        // 美食版 15 處（同一底圖，第一市場擴大網格零重疊）
+        const FOOD_PINS = [
+            { id: 'food-linmingtang', x: 495, y: 190, icon: '🍜', label: '林明堂素食麵', day: 'day3', color: '#556B2F', meal: '午', mealBg: '#B45309' },
+            // 第一市場擴大區 Row 1 (y=385)
+            { id: 'food-duck', x: 130, y: 385, icon: '🦆', label: '大明路鴨肉冬粉', day: 'day1', color: '#1A6B6A', meal: '晚', mealBg: '#1A6B6A' },
+            { id: 'food-papaya', x: 255, y: 385, icon: '🥛', label: '金龍木瓜牛奶', day: 'day1', color: '#1A6B6A', meal: '宵夜', mealBg: '#4338CA' },
+            { id: 'food-mochi', x: 380, y: 385, icon: '🍡', label: '阿婆麻糬舖', day: 'day2', extraDay: 'day3', color: '#C85A17', meal: '早', mealBg: '#C85A17' },
+            // Row 2 (y=470)
+            { id: 'food-hanbin', x: 130, y: 470, icon: '🥟', label: '漢彬水晶餃', day: 'day2', color: '#C85A17', meal: '早', mealBg: '#C85A17' },
+            { id: 'food-yangzhou', x: 255, y: 470, icon: '🥟', label: '楊州肉圓芋丸', day: 'day2', color: '#C85A17', meal: '早', mealBg: '#C85A17' },
+            { id: 'food-migao', x: 380, y: 470, icon: '🍚', label: '筒仔米糕', day: 'day2', color: '#C85A17', meal: '晚', mealBg: '#1A6B6A' },
+            // Row 3 (y=555)
+            { id: 'food-rouyuanlin', x: 130, y: 555, icon: '🥣', label: '肉圓林', day: 'day2', color: '#C85A17', meal: '晚', mealBg: '#1A6B6A' },
+            { id: 'food-pigblood', x: 255, y: 555, icon: '🍲', label: '老全豬血麵線', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
+            { id: 'food-wangwang', x: 380, y: 555, icon: '🍜', label: '王罔麵線糊', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
+            // Row 4 (y=640)
+            { id: 'food-qiuyin', x: 130, y: 640, icon: '🍜', label: '蚯蚓龍山麵線糊', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
+            { id: 'food-wagui', x: 255, y: 640, icon: '🍮', label: '碗粿世家', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
+            { id: 'food-fenguo', x: 380, y: 640, icon: '🍧', label: '源記粉粿冰', day: 'day3', color: '#556B2F', meal: '早午', mealBg: '#0369A1' },
+            // Row 5 (y=735)
+            { id: 'food-rougeng', x: 220, y: 735, icon: '🥣', label: '肉羹泉', day: 'day2', color: '#C85A17', meal: '午', mealBg: '#B45309' },
+            // 東南側
+            { id: 'food-laolongshi', x: 635, y: 865, icon: '🥟', label: '老龍師肉包', day: 'day3', color: '#556B2F', meal: '伴', mealBg: '#8C2D19' }
+        ];
+
+        // 參觀版路線
+        const SIGHT_ROUTES = {
+            day1: {
+                color: '#1A6B6A', marker: 'url(#arrow-day1)',
+                points: [[180, 135], [135, 265], [245, 285], [330, 335], [345, 415], [345, 480], [235, 655]]
+            },
+            day2: {
+                color: '#C85A17', marker: 'url(#arrow-day2)',
+                points: [[180, 135], [235, 655], [665, 665], [535, 665], [585, 765], [220, 745], [255, 855], [545, 525], [220, 520], [235, 655]]
+            },
+            day3: {
+                color: '#556B2F', marker: 'url(#arrow-day3)',
+                points: [[180, 135], [235, 655], [180, 135], [475, 185], [635, 865], [585, 135]]
+            }
+        };
+
+        // 美食版單日路線
+        const FOOD_ROUTES = {
+            day1: {
+                color: '#1A6B6A', marker: 'url(#arrow-day1)',
+                points: [[180, 135], [130, 385], [255, 385]]
+            },
+            day2: {
+                color: '#C85A17', marker: 'url(#arrow-day2)',
+                points: [[180, 135], [380, 385], [130, 470], [255, 470], [220, 735], [380, 470], [130, 555]]
+            },
+            day3: {
+                color: '#556B2F', marker: 'url(#arrow-day3)',
+                points: [[180, 135], [255, 555], [380, 555], [130, 640], [255, 640], [380, 640], [495, 190], [635, 865]]
+            }
+        };
+
+        const DAILY_ITINERARY = {
+            day1: {
+                title: 'Day 1｜12/14（一）北鹿港悠閒散步',
+                ids: ['spot-guihua', 'spot-hall', 'spot-well', 'spot-gate', 'spot-heqi', 'food-duck', 'food-papaya']
+            },
+            day2: {
+                title: 'Day 2｜12/15（二）第一市場＋中南鹿港慢遊',
+                ids: ['food-mochi', 'food-hanbin', 'food-yangzhou', 'spot-museum', 'spot-ding', 'spot-jiuqu', 'food-rougeng', 'spot-moru', 'spot-hexing', 'spot-mayor', 'food-migao', 'food-rouyuanlin']
+            },
+            day3: {
+                title: 'Day 3｜12/16（三）市場美食收尾＋輕鬆返程',
+                ids: ['food-pigblood', 'food-wangwang', 'food-qiuyin', 'food-wagui', 'food-fenguo', 'food-linmingtang', 'food-laolongshi']
+            }
+        };
+
+        // ==========================================
+        // 3. 狀態管理與初始化
+        // ==========================================
+        const STORAGE_VISITED = 'lukang_guide_visited_v4';
+        const STORAGE_FONT = 'lukang_guide_font_v4';
+        const TRACKABLE_IDS = Object.values(SPOTS_DB).filter(s => s.trackable).map(s => s.id);
+
+        let visitedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_VISITED) || '[]'));
+        let currentTab = 'map';
+        let mapMode = 'sight';
+        let mapFilter = 'all';
+        let isZoomed = false;
+        let isFullscreen = false;
+        let activeSpotId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedFont = localStorage.getItem(STORAGE_FONT) || 'large';
+            setFontSize(savedFont, false);
+            switchTab('map');
+            setMapMode('sight');
+            updateProgress();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (activeSpotId) closeModal();
+                    else if (isFullscreen) toggleMapFullscreen(false);
+                }
+            });
+        });
+
+        function setFontSize(size, feedback = true) {
+            const html = document.documentElement;
+            html.classList.remove('font-large', 'font-xlarge');
+            if (size === 'large') html.classList.add('font-large');
+            if (size === 'xlarge') html.classList.add('font-xlarge');
+            localStorage.setItem(STORAGE_FONT, size);
+
+            ['normal', 'large', 'xlarge'].forEach(s => {
+                document.getElementById(`btn-font-${s}`).classList.toggle('active', s === size);
+            });
+
+            if (feedback) {
+                const names = { normal: '標準字體', large: '大字模式', xlarge: '特大字模式' };
+                showToast(`已切換為「${names[size]}」`);
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+
+            document.getElementById('map-section').classList.toggle('hidden', tab !== 'map');
+            document.getElementById('info-section').classList.toggle('hidden', tab !== 'info');
+            const spotsEl = document.getElementById('spots-container');
+            spotsEl.classList.toggle('hidden', tab === 'map' || tab === 'info');
+
+            if (tab !== 'map' && tab !== 'info') {
+                renderDailyCards(tab);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 4. 手繪互動地圖：雙模式、雙層高對比路線與步驟圓點
+        // ==========================================
+        function svgEl(tag, attrs = {}) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            return el;
+        }
+
+        function setMapMode(mode) {
+            mapMode = mode;
+            mapFilter = 'all';
+
+            document.getElementById('btn-mode-sight').className = 'mode-btn' + (mode === 'sight' ? ' active-sight' : '');
+            document.getElementById('btn-mode-food').className = 'mode-btn' + (mode === 'food' ? ' active-food' : '');
+            document.getElementById('map-ribbon-title').textContent =
+                mode === 'sight' ? '鹿港三天二夜・參觀版散步地圖' : '鹿港三天二夜・美食版覓食地圖';
+
+            renderMapFilterButtons();
+            renderMapGraphics();
+        }
+
+        function renderMapFilterButtons() {
+            const group = document.getElementById('map-filter-group');
+            const btns = [
+                { key: 'all', label: '全部', cls: '' },
+                { key: 'day1', label: 'Day 1', cls: 'f-day1' },
+                { key: 'day2', label: 'Day 2', cls: 'f-day2' },
+                { key: 'day3', label: 'Day 3', cls: 'f-day3' }
+            ];
+            group.innerHTML = btns.map(b => `
+                <button type="button"
+                    class="filter-btn ${b.cls} ${mapFilter === b.key ? 'active' : ''}"
+                    onclick="setMapFilter('${b.key}')">${b.label}</button>
+            `).join('');
+        }
+
+        function setMapFilter(filterKey) {
+            mapFilter = filterKey;
+            renderMapFilterButtons();
+            renderMapGraphics();
+        }
+
+        function toggleMapZoom() {
+            isZoomed = !isZoomed;
+            document.getElementById('map-canvas-wrap').classList.toggle('zoomed', isZoomed);
+            document.getElementById('btn-zoom-toggle').textContent = isZoomed ? '↩️ 還原' : '🔍 放大';
+        }
+
+        function toggleMapFullscreen(open) {
+            isFullscreen = open;
+            document.getElementById('map-section').classList.toggle('is-fullscreen', open);
+            document.body.style.overflow = open ? 'hidden' : '';
+            if (open) showToast('全螢幕看圖模式：點擊任一地標皆可看導覽');
+        }
+
+        // 繪製雙層高對比路線（#FFFDF8 粗外框 + 彩色粗虛線 + 箭頭 + 步驟編號）
+        function drawRoutePath(routeLayer, stepsLayer, routeCfg, isActive, showSteps) {
+            const pts = routeCfg.points;
+            if (!pts || pts.length < 2) return;
+
+            const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p[0]},${p[1]}`).join(' ');
+            const group = svgEl('g', { opacity: isActive ? '1' : '0.16' });
+
+            // 外層米白高對比光暈
+            group.appendChild(svgEl('path', {
+                d, fill: 'none', stroke: '#FFFDF8', 'stroke-width': '9',
+                'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+            }));
+
+            // 內層彩色粗虛線與箭頭
+            group.appendChild(svgEl('path', {
+                d, fill: 'none', stroke: routeCfg.color, 'stroke-width': '4.5',
+                'stroke-dasharray': '10 7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                'marker-mid': routeCfg.marker, 'marker-end': routeCfg.marker
+            }));
+
+            routeLayer.appendChild(group);
+
+            // 單日篩選時加上清晰步驟編號 (1, 2, 3...)
+            if (showSteps) {
+                pts.slice(1).forEach((p, idx) => {
+                    const sg = svgEl('g', { transform: `translate(${p[0] + 16}, ${p[1] - 16})` });
+                    sg.appendChild(svgEl('circle', {
+                        r: '11', fill: routeCfg.color, stroke: '#FFFDF8', 'stroke-width': '2'
+                    }));
+                    const txt = svgEl('text', {
+                        y: '4', 'text-anchor': 'middle', fill: '#FFFFFF',
+                        'font-size': '11.5', 'font-weight': '900'
+                    });
+                    txt.textContent = String(idx + 1);
+                    sg.appendChild(txt);
+                    stepsLayer.appendChild(sg);
+                });
+            }
+        }
+
+        function renderMapGraphics() {
+            const routeLayer = document.getElementById('route-layer');
+            const pinsLayer = document.getElementById('pins-layer');
+            const stepsLayer = document.getElementById('steps-layer');
+            routeLayer.innerHTML = '';
+            pinsLayer.innerHTML = '';
+            stepsLayer.innerHTML = '';
+
+            // 1. 繪製路線
+            const routesSource = mapMode === 'sight' ? SIGHT_ROUTES : FOOD_ROUTES;
+            if (mapMode === 'sight') {
+                ['day1', 'day2', 'day3'].forEach(dayKey => {
+                    const isActive = mapFilter === 'all' || mapFilter === dayKey;
+                    const showSteps = mapFilter === dayKey;
+                    drawRoutePath(routeLayer, stepsLayer, routesSource[dayKey], isActive, showSteps);
+                });
+            } else if (mapFilter !== 'all' && routesSource[mapFilter]) {
+                drawRoutePath(routeLayer, stepsLayer, routesSource[mapFilter], true, true);
+            }
+
+            // 2. 繪製地標 Pins
+            const pins = mapMode === 'sight' ? SIGHT_PINS : FOOD_PINS;
+            pins.forEach(p => {
+                const matchDay = mapFilter === 'all' || p.day === 'all' || p.day === mapFilter || p.extraDay === mapFilter;
+                const g = svgEl('g', {
+                    class: `map-pin ${matchDay ? '' : 'dimmed'}`,
+                    transform: `translate(${p.x}, ${p.y})`
+                });
+                g.addEventListener('click', () => openModal(p.id));
+
+                const r = p.big ? 21 : 17;
+                g.appendChild(svgEl('circle', {
+                    r: String(r), fill: '#FFFFFF', stroke: p.color,
+                    'stroke-width': p.big ? '3.5' : '2.8', filter: 'url(#pinShadow)'
+                }));
+
+                const iconText = svgEl('text', {
+                    y: '6', 'text-anchor': 'middle', 'font-size': p.big ? '19' : '15.5'
+                });
+                iconText.textContent = p.icon;
+                g.appendChild(iconText);
+
+                // 美食版時段徽章（早/午/晚/宵夜/伴）
+                if (mapMode === 'food' && p.meal) {
+                    const isLong = p.meal.length > 1;
+                    const bw = isLong ? 28 : 20;
+                    const mealG = svgEl('g', { transform: `translate(${-16 - (isLong ? 4 : 0)}, -16)` });
+                    mealG.appendChild(svgEl('rect', {
+                        x: String(-bw / 2), y: '-9', width: String(bw), height: '18', rx: '9',
+                        fill: p.mealBg || p.color, stroke: '#FFFFFF', 'stroke-width': '1.6'
+                    }));
+                    const mTxt = svgEl('text', {
+                        y: '3.5', 'text-anchor': 'middle', fill: '#FFFFFF',
+                        'font-size': isLong ? '9.5' : '10.5', 'font-weight': '900'
+                    });
+                    mTxt.textContent = p.meal;
+                    mealG.appendChild(mTxt);
+                    g.appendChild(mealG);
+                }
+
+                // 文字標籤底框
+                const labelWidth = Math.max(76, p.label.length * 13.5 + 14);
+                const labelY = p.labelTop ? -42 : (r + 4);
+                g.appendChild(svgEl('rect', {
+                    x: String(-labelWidth / 2), y: String(labelY),
+                    width: String(labelWidth), height: '22', rx: '7',
+                    fill: p.big ? p.color : '#FFFFFF', stroke: p.color, 'stroke-width': '1.5'
+                }));
+
+                const labelText = svgEl('text', {
+                    y: String(labelY + 15.5), 'text-anchor': 'middle',
+                    fill: p.big ? '#FFFFFF' : '#2C241E', 'font-size': '12', 'font-weight': '900'
+                });
+                labelText.textContent = p.label;
+                g.appendChild(labelText);
+
+                pinsLayer.appendChild(g);
+            });
+        }
+
+        // ==========================================
+        // 5. 渲染每日行程卡片
+        // ==========================================
+        function renderDailyCards(dayKey) {
+            const container = document.getElementById('spots-container');
+            const cfg = DAILY_ITINERARY[dayKey];
+            if (!cfg) return;
+
+            let html = `
+                <div class="day-heading">
+                    <span class="day-heading-bar"></span>
+                    <h2 class="serif">${cfg.title}</h2>
+                </div>
+                <div class="cards-grid">
+            `;
+
+            cfg.ids.forEach(id => {
+                const s = SPOTS_DB[id];
+                if (!s) return;
+                const visited = visitedSet.has(id);
+                const tagsHtml = s.tags.map(t => `<span class="tag">${t}</span>`).join('');
+                const indoorHtml = s.indoor ? `<span class="indoor-pill">🏠 室內避風</span>` : '';
+
+                html += `
+                    <article class="spot-card ${visited ? 'is-visited' : ''}" onclick="openModal('${id}')">
+                        <div>
+                            <div class="card-meta">
+                                <span class="time-pill">🕒 ${s.time}</span>
+                                ${indoorHtml}
+                            </div>
+                            <h3 class="serif">${s.name}</h3>
+                            <p class="spot-summary">${s.summary}</p>
+                            <div class="tag-list">${tagsHtml}</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="read-more">點看詳細導覽 →</span>
+                            <button type="button" class="visit-btn ${visited ? 'visited' : ''}"
+                                onclick="event.stopPropagation(); toggleVisited('${id}')">
+                                ${visited ? '✓ 已探索' : '○ 標記已探索'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // 6. 導覽彈窗與探索進度打勾
+        // ==========================================
+        function openModal(spotId) {
+            const s = SPOTS_DB[spotId];
+            if (!s) return;
+            activeSpotId = spotId;
+
+            document.getElementById('modal-kicker').textContent = `${s.dayLabel} ・ ${s.time}`;
+            document.getElementById('modal-title').textContent = s.name;
+            document.getElementById('modal-tags').innerHTML =
+                s.tags.map(t => `<span class="tag">${t}</span>`).join('') +
+                (s.indoor ? `<span class="indoor-pill">🏠 室內避風</span>` : '');
+
+            document.getElementById('modal-story').textContent = s.story;
+            document.getElementById('modal-details').innerHTML = s.details.map(d => `<li>${d}</li>`).join('');
+            document.getElementById('modal-info').textContent = s.info;
+            document.getElementById('btn-map-nav').href =
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}`;
+
+            const visitBtn = document.getElementById('btn-modal-visit');
+            if (!s.trackable) {
+                visitBtn.classList.add('hidden');
+            } else {
+                visitBtn.classList.remove('hidden');
+                updateModalVisitBtn();
+            }
+
+            document.getElementById('guide-modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('guide-modal').classList.remove('open');
+            if (!isFullscreen) document.body.style.overflow = '';
+            activeSpotId = null;
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === 'guide-modal') closeModal();
+        }
+
+        function toggleVisited(id) {
+            if (visitedSet.has(id)) {
+                visitedSet.delete(id);
+                showToast('已取消探索標記');
+            } else {
+                visitedSet.add(id);
+                showToast('✓ 已記錄探索完成！');
+            }
+            localStorage.setItem(STORAGE_VISITED, JSON.stringify([...visitedSet]));
+            updateProgress();
+            if (currentTab !== 'map' && currentTab !== 'info') renderDailyCards(currentTab);
+            if (activeSpotId === id) updateModalVisitBtn();
+        }
+
+        function toggleVisitedFromModal() {
+            if (activeSpotId && SPOTS_DB[activeSpotId].trackable) {
+                toggleVisited(activeSpotId);
+            }
+        }
+
+        function updateModalVisitBtn() {
+            const btn = document.getElementById('btn-modal-visit');
+            const isVisited = visitedSet.has(activeSpotId);
+            btn.classList.toggle('visited', isVisited);
+            btn.textContent = isVisited ? '✓ 已探索（點擊取消）' : '✓ 標記已探索';
+        }
+
+        function updateProgress() {
+            const total = TRACKABLE_IDS.length;
+            const done = TRACKABLE_IDS.filter(id => visitedSet.has(id)).length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').textContent = `已探索 ${done} / ${total} 處`;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+    </script>
+</body>
+</html>
