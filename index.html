@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>鹿港三天二夜・知性散步互動導覽</title>
+    <meta name="description" content="2026/12/14–12/16 鹿港三天二夜長輩慢遊導覽：散步地圖、每日行程、第一市場美食清單與公車資訊。">
+    <meta name="theme-color" content="#8C2D19">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="鹿港三天二夜・知性散步互動導覽">
+    <meta property="og:description" content="12/14–12/16 長輩慢遊版：散步地圖、每日行程、美食清單、公車資訊。">
+    <meta property="og:url" content="https://jenbin1125.github.io/lukang-trip/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238C2D19'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23FFFDF8' font-family='serif' font-weight='900'%3E%E9%B9%BF%3C/text%3E%3C/svg%3E">
     <style>
         /* ==========================================
            色彩與設計變數（溫潤宣紙與紅磚高對比）
@@ -1793,9 +1800,9 @@
         // 版本資訊：每次更新內容時，改這裡的版本號、日期與說明
         // ==========================================
         const APP_VERSION = {
-            ver: 'v1.7',
-            date: '2026/12/13 20:45',
-            note: '美食版地圖改版、餐別篩選、今天公休提示、美食清單、備選攤位'
+            ver: 'v1.8',
+            date: '2026/12/13 21:00',
+            note: '最終檢視：修正部分瀏覽器地圖空白、加分享預覽與網站圖示'
         };
 
         function showVersionInfo() {
@@ -1809,7 +1816,15 @@
         const STORAGE_FONT = 'lukang_guide_font_v4';
         const TRACKABLE_IDS = Object.values(SPOTS_DB).filter(s => s.trackable).map(s => s.id);
 
-        let visitedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_VISITED) || '[]'));
+        // 部分 App 內建瀏覽器或隱私模式會封鎖 localStorage：包一層，失敗時照常運作（只是不記住勾選）
+        function storeGet(key, fallback) {
+            try { const v = window.localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+        }
+        function storeSet(key, value) {
+            try { window.localStorage.setItem(key, value); } catch (e) { /* 無法儲存時略過 */ }
+        }
+        let visitedSet = new Set();
+        try { visitedSet = new Set(JSON.parse(storeGet(STORAGE_VISITED, '[]'))); } catch (e) { visitedSet = new Set(); }
         let currentTab = 'map';
         let mapMode = 'sight';
         let mapFilter = 'all';
@@ -1820,7 +1835,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-version').textContent = `${APP_VERSION.ver}・${APP_VERSION.date.slice(5, 10)} 更新`;
-            const savedFont = localStorage.getItem(STORAGE_FONT) || 'large';
+            const savedFont = storeGet(STORAGE_FONT, 'large');
             setFontSize(savedFont, false);
             switchTab('map');
             setMapMode('sight');
@@ -1839,7 +1854,7 @@
             html.classList.remove('font-large', 'font-xlarge');
             if (size === 'large') html.classList.add('font-large');
             if (size === 'xlarge') html.classList.add('font-xlarge');
-            localStorage.setItem(STORAGE_FONT, size);
+            storeSet(STORAGE_FONT, size);
 
             ['normal', 'large', 'xlarge'].forEach(s => {
                 document.getElementById(`btn-font-${s}`).classList.toggle('active', s === size);
@@ -2262,7 +2277,7 @@
                 visitedSet.add(id);
                 showToast('✓ 已記錄探索完成！');
             }
-            localStorage.setItem(STORAGE_VISITED, JSON.stringify([...visitedSet]));
+            storeSet(STORAGE_VISITED, JSON.stringify([...visitedSet]));
             updateProgress();
             if (currentTab === 'food') renderChecklist();
             else if (currentTab !== 'map' && currentTab !== 'info') renderDailyCards(currentTab);
