@@ -874,6 +874,36 @@
             color: #FFFFFF;
         }
 
+        /* 美食版：餐別篩選、公休提示、美食清單 */
+        .meal-filter-group .filter-btn.active { background: #57534E; border-color: #57534E; }
+        .legend-chip {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 22px; padding: 0 6px; height: 18px; border-radius: 9px;
+            color: #FFFFFF; font-size: 0.7rem; font-weight: 900;
+        }
+        .closed-pill {
+            font-size: 0.72rem; font-weight: 800; color: #FFFFFF;
+            background: #B91C1C; padding: 2px 8px; border-radius: 999px;
+        }
+        .check-group { margin-bottom: 16px; }
+        .check-group h3 { margin: 0 0 8px 0; font-size: 1rem; color: var(--primary-brick); }
+        .check-row {
+            display: flex; align-items: flex-start; gap: 10px;
+            background: #FFFFFF; border: 1.5px solid var(--border-warm); border-radius: 12px;
+            padding: 10px 12px; margin-bottom: 8px;
+        }
+        .check-row.is-done { background: #F2F7F4; border-color: #A8C7B9; }
+        .check-row.is-closed { border-color: #E9B4B4; }
+        .check-row input { width: 22px; height: 22px; margin: 2px 0 0 0; accent-color: var(--accent-celadon); flex-shrink: 0; }
+        .check-main { flex: 1; min-width: 0; }
+        .check-name { font-weight: 800; font-size: 0.95rem; color: var(--text-ink); }
+        .check-must { font-size: 0.84rem; color: #4A4039; margin-top: 2px; }
+        .check-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .check-more {
+            border: 1.5px solid var(--border-warm); background: var(--bg-paper); color: var(--primary-brick);
+            font-size: 0.76rem; font-weight: 700; padding: 6px 10px; border-radius: 9px; cursor: pointer; flex-shrink: 0;
+        }
+
         /* Toast 提示 */
         .toast {
             position: fixed;
@@ -939,6 +969,7 @@
                 <button type="button" class="tab-btn" data-tab="day1" onclick="switchTab('day1')">Day 1 (一)</button>
                 <button type="button" class="tab-btn" data-tab="day2" onclick="switchTab('day2')">Day 2 (二)</button>
                 <button type="button" class="tab-btn" data-tab="day3" onclick="switchTab('day3')">Day 3 (三)</button>
+                <button type="button" class="tab-btn" data-tab="food" onclick="switchTab('food')">✅ 美食清單</button>
                 <button type="button" class="tab-btn" data-tab="info" onclick="switchTab('info')">🚌 交通</button>
             </nav>
         </div>
@@ -967,6 +998,7 @@
                 <!-- 第 2 行：路線篩選 -->
                 <div class="toolbar-row">
                     <div id="map-filter-group" class="filter-group"></div>
+                    <div id="meal-filter-group" class="filter-group meal-filter-group hidden" aria-label="餐別篩選"></div>
                 </div>
             </div>
 
@@ -1154,10 +1186,20 @@
 
             <!-- 圖例與操作說明 -->
             <div class="map-legend">
-                <div class="legend-items">
+                <div class="legend-items" id="legend-day">
                     <span class="legend-item" style="color: #1A6B6A;"><span class="legend-line"></span> Day 1 北鹿港</span>
                     <span class="legend-item" style="color: #C85A17;"><span class="legend-line"></span> Day 2 中南鹿港</span>
                     <span class="legend-item" style="color: #556B2F;"><span class="legend-line"></span> Day 3 市場收尾</span>
+                </div>
+                <div class="legend-items hidden" id="legend-food" style="gap: 10px;">
+                    <span class="legend-item"><span class="legend-chip" style="background: #B45309;">早</span>早餐</span>
+                    <span class="legend-item"><span class="legend-chip" style="background: #B91C1C;">午</span>午餐</span>
+                    <span class="legend-item"><span class="legend-chip" style="background: #1E3A8A;">晚</span>晚餐</span>
+                    <span class="legend-item"><span class="legend-chip" style="background: #6D28D9;">點</span>點心・宵夜・伴手禮</span>
+                    <span class="legend-item"><span class="legend-chip" style="background: #57534E;">二休</span>公休日</span>
+                    <span class="legend-item"><span class="legend-chip" style="background: #B91C1C;">今天休</span>今天公休（變淡）</span>
+                    <span class="legend-item" style="color: #78716C;">⭕ 虛線框＝備選攤位</span>
+                    <span class="legend-item" style="color: #1A6B6A;"><span class="legend-line"></span> 圖示外框顏色＝Day 1／2／3</span>
                 </div>
                 <div>💡 <strong>操作提示：</strong>點選地圖上<strong>任一地標</strong>即可開啟深度導覽；手機閱讀推薦點擊<strong>「⛶ 全螢幕」</strong>或<strong>「🔍 放大」</strong>。</div>
             </div>
@@ -1171,6 +1213,8 @@
         <!-- ==========================================
              分頁 5：交通與住宿速查
              ========================================== -->
+        <section id="checklist-section" class="hidden" aria-label="美食勾選清單"></section>
+
         <section id="info-section" class="hidden">
             <div class="info-card">
                 <h2 class="serif">🏡 住宿資訊：小五民宿</h2>
@@ -1587,6 +1631,62 @@
             }
         };
 
+        // --- 備選攤位（不在原行程，賣完或沒開時的替代） ---
+        SPOTS_DB['food-heisong'] = {
+            id: 'food-heisong', day: 'extra', trackable: false, isFood: true,
+            dayLabel: '備選（不在原行程）｜第一市場', time: '16:50 後・晚餐或宵夜',
+            name: '黑松趖仔麵', tags: ['備選', '每天開', '開到半夜'], indoor: false,
+            summary: '第一市場內傍晚才開的在地老攤，招牌趖仔麵鋪滷肉、蝦丸、肉丸，營業到半夜。',
+            story: '藏在第一市場裡的在地麵攤，傍晚 16:50 才開，一路開到半夜。招牌是鹿港傳統的趖仔麵，上面鋪滷肉、蝦丸、肉丸與炸物，湯頭樸實；在地人下午也常來吃排骨飯，份量大。',
+            details: ['備選：肉圓林或筒仔米糕賣完時，可改來這裡吃晚餐。', '也適合當宵夜，營業到半夜 12 點多。'],
+            info: '地址：彰化縣鹿港鎮大明路（第一市場內）｜每天 16:50–00:15｜銅板價。',
+            mapQuery: '鹿港鎮黑松趖仔麵'
+        };
+        SPOTS_DB['food-laijia'] = {
+            id: 'food-laijia', day: 'extra', trackable: false, isFood: true,
+            dayLabel: '備選（不在原行程）｜第一市場口', time: '16:00 後・晚餐',
+            name: '市場口賴家扁食麵', tags: ['備選', '週四休', '大明路8號'], indoor: false,
+            summary: '市場口的排隊扁食麵，清湯扁食加白胡椒很清爽，麻醬麵是古早味。',
+            story: '位在大明路 8 號、第一市場入口的麵攤，傍晚 16:00 開始營業，晚餐時段常客滿但翻桌快。扁食湯清爽、撒白胡椒很對味，麻醬麵、擔仔麵都是傳統口味。',
+            details: ['備選晚餐：扁食湯＋麻醬麵，兩人分食剛好。', '菜單上有豬血糕，點餐時避開即可。', '人多時自己找位子坐，點餐用畫單。'],
+            info: '地址：彰化縣鹿港鎮大明路 8 號｜16:00–22:45（週四休）｜銅板價。',
+            mapQuery: '市場口賴家扁食麵 鹿港'
+        };
+
+        // --- 美食補充資料：餐別、公休日（0=週日…6=週六）、必點 ---
+        const MEAL_INFO = {
+            breakfast: { label: '早餐', chip: '早', color: '#B45309' },
+            lunch: { label: '午餐', chip: '午', color: '#B91C1C' },
+            dinner: { label: '晚餐', chip: '晚', color: '#1E3A8A' },
+            snack: { label: '點心・伴手禮', chip: '點', color: '#6D28D9' }
+        };
+        const FOOD_META = {
+            'food-duck': { meal: 'dinner', closed: [2], must: '鴨肉冬粉（沾蒜蓉醬油）' },
+            'food-papaya': { meal: 'snack', closed: [], must: '木瓜牛奶＋奶油草莓吐司夾蛋' },
+            'food-mochi': { meal: 'breakfast', closed: [], must: '芝麻、綠豆麻糬（中午前賣完）' },
+            'food-hanbin': { meal: 'breakfast', closed: [3], must: '綜合湯（水晶餃、蒸丸、水丸）' },
+            'food-yangzhou': { meal: 'breakfast', closed: [1], must: '油泡肉圓＋芋丸湯' },
+            'food-rougeng': { meal: 'lunch', closed: [], must: '魷魚肉羹' },
+            'food-migao': { meal: 'dinner', closed: [], must: '筒仔米糕＋蛤仔排骨湯（18:00 收）' },
+            'food-rouyuanlin': { meal: 'dinner', closed: [], must: '肉圓（14:30 才擺攤）' },
+            'food-yonghe': { meal: 'breakfast', closed: [], must: '熱豆漿＋小籠包' },
+            'food-wangwang': { meal: 'breakfast', closed: [], must: '麵線糊（白麵線、小蝦米）' },
+            'food-qiuyin': { meal: 'breakfast', closed: [], must: '麵線糊（勾芡較清爽）' },
+            'food-wagui': { meal: 'snack', closed: [1], must: '碗粿' },
+            'food-fenguo': { meal: 'snack', closed: [], must: '粉粿冰（三種料 40 元）' },
+            'food-linmingtang': { meal: 'lunch', closed: [], must: '乾麵＋豆包湯' },
+            'food-laolongshi': { meal: 'snack', closed: [1], must: '香菇鮮肉包（伴手禮）' },
+            'food-heisong': { meal: 'dinner', closed: [], must: '趖仔麵、排骨飯' },
+            'food-laijia': { meal: 'dinner', closed: [4], must: '扁食湯＋麻醬麵（避開豬血糕）' }
+        };
+        const DOW = ['日', '一', '二', '三', '四', '五', '六'];
+        const TODAY_DOW = new Date().getDay();
+        const isClosedToday = (id) => !!(FOOD_META[id] && FOOD_META[id].closed.includes(TODAY_DOW));
+        const closedText = (id) => {
+            const c = FOOD_META[id] ? FOOD_META[id].closed : [];
+            return c.length ? `週${c.map(d => DOW[d]).join('、')}休` : '';
+        };
+
         // ==========================================
         // 2. 地圖座標（精準方位）與雙模式設定
         // ==========================================
@@ -1612,27 +1712,34 @@
 
         // 美食版 15 處（同一底圖，第一市場擴大網格零重疊）
         const FOOD_PINS = [
-            { id: 'food-linmingtang', x: 495, y: 190, icon: '🍜', label: '林明堂素食麵', day: 'day3', color: '#556B2F', meal: '午', mealBg: '#B45309' },
-            // 第一市場擴大區 Row 1 (y=385)
-            { id: 'food-duck', x: 130, y: 385, icon: '🦆', label: '大明路鴨肉冬粉', day: 'day1', color: '#1A6B6A', meal: '晚', mealBg: '#1A6B6A' },
-            { id: 'food-papaya', x: 255, y: 385, icon: '🥛', label: '金龍木瓜牛奶', day: 'day1', color: '#1A6B6A', meal: '宵夜', mealBg: '#4338CA' },
-            { id: 'food-mochi', x: 380, y: 385, icon: '🍡', label: '阿婆麻糬舖', day: 'day2', extraDay: 'day3', color: '#C85A17', meal: '早', mealBg: '#C85A17' },
-            // Row 2 (y=470)
-            { id: 'food-hanbin', x: 130, y: 470, icon: '🥟', label: '漢彬水晶餃', day: 'day2', color: '#C85A17', meal: '早', mealBg: '#C85A17' },
-            { id: 'food-yangzhou', x: 255, y: 470, icon: '🥟', label: '楊州肉圓芋丸', day: 'day2', color: '#C85A17', meal: '早', mealBg: '#C85A17' },
-            { id: 'food-migao', x: 380, y: 470, icon: '🍚', label: '筒仔米糕', day: 'day2', color: '#C85A17', meal: '晚', mealBg: '#1A6B6A' },
-            // Row 3 (y=555)
-            { id: 'food-rouyuanlin', x: 130, y: 555, icon: '🥣', label: '肉圓林', day: 'day2', color: '#C85A17', meal: '晚', mealBg: '#1A6B6A' },
-            { id: 'food-yonghe', x: 255, y: 555, icon: '🍵', label: '永和豆漿', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
-            { id: 'food-wangwang', x: 380, y: 555, icon: '🍜', label: '王罔麵線糊', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
-            // Row 4 (y=640)
-            { id: 'food-qiuyin', x: 130, y: 640, icon: '🍜', label: '蚯蚓龍山麵線糊', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
-            { id: 'food-wagui', x: 255, y: 640, icon: '🍮', label: '碗粿世家', day: 'day3', color: '#556B2F', meal: '早', mealBg: '#C85A17' },
-            { id: 'food-fenguo', x: 380, y: 640, icon: '🍧', label: '源記粉粿冰', day: 'day3', color: '#556B2F', meal: '早午', mealBg: '#0369A1' },
-            // Row 5 (y=735)
-            { id: 'food-rougeng', x: 220, y: 735, icon: '🥣', label: '肉羹泉', day: 'day2', color: '#C85A17', meal: '午', mealBg: '#B45309' },
+            { id: 'food-linmingtang', x: 495, y: 190, icon: '🍜', label: '林明堂素食麵', day: 'day3', color: '#556B2F' },
+            // 第一市場周邊（放大示意） Row 1
+            { id: 'food-duck', x: 120, y: 400, icon: '🦆', label: '大明路鴨肉冬粉', day: 'day1', color: '#1A6B6A' },
+            { id: 'food-papaya', x: 240, y: 400, icon: '🥛', label: '金龍木瓜牛奶', day: 'day1', color: '#1A6B6A', meal: '宵夜' },
+            { id: 'food-mochi', x: 360, y: 400, icon: '🍡', label: '阿婆麻糬舖', day: 'day2', extraDay: 'day3', color: '#C85A17' },
+            // Row 2
+            { id: 'food-hanbin', x: 120, y: 480, icon: '🥟', label: '漢彬水晶餃', day: 'day2', color: '#C85A17' },
+            { id: 'food-yangzhou', x: 240, y: 480, icon: '🥟', label: '楊州肉圓芋丸', day: 'day2', color: '#C85A17' },
+            { id: 'food-migao', x: 360, y: 480, icon: '🍚', label: '筒仔米糕', day: 'day2', color: '#C85A17' },
+            // Row 3
+            { id: 'food-rouyuanlin', x: 120, y: 560, icon: '🥣', label: '肉圓林', day: 'day2', color: '#C85A17' },
+            { id: 'food-yonghe', x: 240, y: 560, icon: '🍵', label: '永和豆漿', day: 'day3', color: '#556B2F' },
+            { id: 'food-qiuyin', x: 360, y: 560, icon: '🍜', label: '蚯蚓龍山麵線糊', day: 'day3', color: '#556B2F' },
+            // Row 4
+            { id: 'food-fenguo', x: 120, y: 640, icon: '🍧', label: '源記粉粿冰', day: 'day3', color: '#556B2F', meal: '冰品' },
+            { id: 'food-heisong', x: 240, y: 640, icon: '🍜', label: '黑松趖仔麵', day: 'extra', color: '#78716C', backup: true },
+            { id: 'food-laijia', x: 360, y: 640, icon: '🥟', label: '賴家扁食麵', day: 'extra', color: '#78716C', backup: true },
+            // 公園一路・民族路口
+            { id: 'food-rougeng', x: 120, y: 760, icon: '🥣', label: '肉羹泉', day: 'day2', color: '#C85A17' },
+            { id: 'food-wagui', x: 240, y: 760, icon: '🍮', label: '碗粿世家', day: 'day3', color: '#556B2F' },
+            { id: 'food-wangwang', x: 360, y: 760, icon: '🍜', label: '王罔麵線糊', day: 'day3', color: '#556B2F' },
             // 東南側
-            { id: 'food-laolongshi', x: 635, y: 865, icon: '🥟', label: '老龍師肉包', day: 'day3', color: '#556B2F', meal: '伴', mealBg: '#8C2D19' }
+            { id: 'food-laolongshi', x: 635, y: 865, icon: '🥟', label: '老龍師肉包', day: 'day3', color: '#556B2F', meal: '伴' }
+        ];
+        // 美食版的兩個放大示意框
+        const FOOD_FRAMES = [
+            { x: 62, y: 352, w: 360, h: 340, title: '第一市場周邊（放大示意，實際約 100 公尺內）' },
+            { x: 62, y: 718, w: 360, h: 92, title: '公園一路・民族路口' }
         ];
 
         // 參觀版路線
@@ -1643,7 +1750,7 @@
             },
             day2: {
                 color: '#C85A17', marker: 'url(#arrow-day2)',
-                points: [[180, 135], [235, 655], [665, 665], [360, 720], [220, 745], [245, 285], [330, 335], [255, 855], [560, 300], [545, 525], [235, 655]]
+                points: [[180, 135], [235, 655], [665, 665], [360, 720], [220, 745], [245, 285], [330, 335], [240, 855], [560, 300], [545, 525], [235, 655]]
             },
             day3: {
                 color: '#556B2F', marker: 'url(#arrow-day3)',
@@ -1655,15 +1762,15 @@
         const FOOD_ROUTES = {
             day1: {
                 color: '#1A6B6A', marker: 'url(#arrow-day1)',
-                points: [[180, 135], [130, 385], [255, 385]]
+                points: [[180, 135], [120, 400], [240, 400]]
             },
             day2: {
                 color: '#C85A17', marker: 'url(#arrow-day2)',
-                points: [[180, 135], [380, 385], [130, 470], [255, 470], [220, 735], [380, 470], [130, 555]]
+                points: [[180, 135], [360, 400], [120, 480], [240, 480], [120, 760], [360, 480], [120, 560]]
             },
             day3: {
                 color: '#556B2F', marker: 'url(#arrow-day3)',
-                points: [[180, 135], [255, 555], [380, 555], [130, 640], [255, 640], [380, 640], [495, 190], [635, 865]]
+                points: [[180, 135], [240, 560], [360, 560], [360, 760], [240, 760], [120, 640], [495, 190], [635, 865]]
             }
         };
 
@@ -1686,9 +1793,9 @@
         // 版本資訊：每次更新內容時，改這裡的版本號、日期與說明
         // ==========================================
         const APP_VERSION = {
-            ver: 'v1.6',
-            date: '2026/12/13 20:10',
-            note: 'Day 3 早餐改永和豆漿、加上版本號'
+            ver: 'v1.7',
+            date: '2026/12/13 20:45',
+            note: '美食版地圖改版、餐別篩選、今天公休提示、美食清單、備選攤位'
         };
 
         function showVersionInfo() {
@@ -1706,6 +1813,7 @@
         let currentTab = 'map';
         let mapMode = 'sight';
         let mapFilter = 'all';
+        let mealFilter = 'all';
         let isZoomed = false;
         let isFullscreen = false;
         let activeSpotId = null;
@@ -1751,12 +1859,12 @@
 
             document.getElementById('map-section').classList.toggle('hidden', tab !== 'map');
             document.getElementById('info-section').classList.toggle('hidden', tab !== 'info');
-            const spotsEl = document.getElementById('spots-container');
-            spotsEl.classList.toggle('hidden', tab === 'map' || tab === 'info');
+            document.getElementById('checklist-section').classList.toggle('hidden', tab !== 'food');
+            const isDayTab = tab !== 'map' && tab !== 'info' && tab !== 'food';
+            document.getElementById('spots-container').classList.toggle('hidden', !isDayTab);
 
-            if (tab !== 'map' && tab !== 'info') {
-                renderDailyCards(tab);
-            }
+            if (isDayTab) renderDailyCards(tab);
+            if (tab === 'food') renderChecklist();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1772,19 +1880,23 @@
         function setMapMode(mode) {
             mapMode = mode;
             mapFilter = 'all';
+            mealFilter = 'all';
 
             document.getElementById('btn-mode-sight').className = 'mode-btn' + (mode === 'sight' ? ' active-sight' : '');
             document.getElementById('btn-mode-food').className = 'mode-btn' + (mode === 'food' ? ' active-food' : '');
             document.getElementById('btn-mode-real').className = 'mode-btn' + (mode === 'real' ? ' active-real' : '');
             document.getElementById('map-canvas-wrap').classList.toggle('show-real', mode === 'real');
             document.getElementById('real-note').classList.toggle('hidden', mode !== 'real');
-            document.querySelector('.map-legend .legend-items').classList.toggle('hidden', mode === 'real');
-            // 手機窄螢幕切到實際方位版時自動放大，字才看得清楚
-            if (mode === 'real' && window.innerWidth < 640 && !isZoomed) toggleMapZoom();
+            document.getElementById('legend-day').classList.toggle('hidden', mode !== 'sight');
+            document.getElementById('legend-food').classList.toggle('hidden', mode !== 'food');
+            document.getElementById('meal-filter-group').classList.toggle('hidden', mode !== 'food');
+            // 手機窄螢幕切到實際方位版或美食版時自動放大，字才看得清楚
+            if ((mode === 'real' || mode === 'food') && window.innerWidth < 640 && !isZoomed) toggleMapZoom();
             document.getElementById('map-ribbon-title').textContent =
                 mode === 'sight' ? '鹿港三天二夜・參觀版散步地圖' : '鹿港三天二夜・美食版覓食地圖';
 
             renderMapFilterButtons();
+            renderMealFilterButtons();
             renderMapGraphics();
         }
 
@@ -1801,6 +1913,22 @@
                     class="filter-btn ${b.cls} ${mapFilter === b.key ? 'active' : ''}"
                     onclick="setMapFilter('${b.key}')">${b.label}</button>
             `).join('');
+        }
+
+        function renderMealFilterButtons() {
+            const group = document.getElementById('meal-filter-group');
+            const btns = [{ key: 'all', label: '全部餐別' }].concat(
+                Object.entries(MEAL_INFO).map(([k, v]) => ({ key: k, label: v.label })));
+            group.innerHTML = btns.map(b => `
+                <button type="button" class="filter-btn ${mealFilter === b.key ? 'active' : ''}"
+                    onclick="setMealFilter('${b.key}')">${b.label}</button>
+            `).join('');
+        }
+
+        function setMealFilter(key) {
+            mealFilter = key;
+            renderMealFilterButtons();
+            renderMapGraphics();
         }
 
         function setMapFilter(filterKey) {
@@ -1884,21 +2012,47 @@
                 drawRoutePath(routeLayer, stepsLayer, routesSource[mapFilter], true, true);
             }
 
+            // 美食版：放大示意框（畫在路線下方）
+            if (mapMode === 'food') {
+                FOOD_FRAMES.forEach(f => {
+                    const fg = svgEl('g');
+                    fg.appendChild(svgEl('rect', {
+                        x: String(f.x), y: String(f.y), width: String(f.w), height: String(f.h), rx: '18',
+                        fill: '#FFF8EE', 'fill-opacity': '0.96', stroke: '#C89B6D', 'stroke-width': '2', 'stroke-dasharray': '7 5'
+                    }));
+                    const tw = f.title.length * 12 + 20;
+                    fg.appendChild(svgEl('rect', {
+                        x: String(f.x + 14), y: String(f.y - 12), width: String(tw), height: '24', rx: '8', fill: '#8C2D19'
+                    }));
+                    const t = svgEl('text', {
+                        x: String(f.x + 24), y: String(f.y + 5), fill: '#FFFFFF', 'font-size': '12', 'font-weight': '900'
+                    });
+                    t.textContent = f.title;
+                    fg.appendChild(t);
+                    routeLayer.insertBefore(fg, routeLayer.firstChild);
+                });
+            }
+
             // 2. 繪製地標 Pins
             const pins = mapMode === 'sight' ? SIGHT_PINS : FOOD_PINS;
             pins.forEach(p => {
-                const matchDay = mapFilter === 'all' || p.day === 'all' || p.day === mapFilter || p.extraDay === mapFilter;
+                const meta = FOOD_META[p.id];
+                const matchDay = mapFilter === 'all' || p.day === 'all' || p.day === 'extra' || p.day === mapFilter || p.extraDay === mapFilter;
+                const matchMeal = mapMode !== 'food' || mealFilter === 'all' || (meta && meta.meal === mealFilter);
+                const closedNow = mapMode === 'food' && isClosedToday(p.id);
                 const g = svgEl('g', {
-                    class: `map-pin ${matchDay ? '' : 'dimmed'}`,
+                    class: `map-pin ${(matchDay && matchMeal && !closedNow) ? '' : 'dimmed'}`,
                     transform: `translate(${p.x}, ${p.y})`
                 });
                 g.addEventListener('click', () => openModal(p.id));
 
                 const r = p.big ? 21 : 17;
-                g.appendChild(svgEl('circle', {
+                const circleAttrs = {
                     r: String(r), fill: '#FFFFFF', stroke: p.color,
                     'stroke-width': p.big ? '3.5' : '2.8', filter: 'url(#pinShadow)'
-                }));
+                };
+                if (p.backup) circleAttrs['stroke-dasharray'] = '4 3';
+                g.appendChild(svgEl('circle', circleAttrs));
 
                 const iconText = svgEl('text', {
                     y: '6', 'text-anchor': 'middle', 'font-size': p.big ? '19' : '15.5'
@@ -1906,24 +2060,27 @@
                 iconText.textContent = p.icon;
                 g.appendChild(iconText);
 
-                // 美食版時段徽章（早/午/晚/宵夜/伴）
-                if (mapMode === 'food' && p.meal) {
-                    const isLong = p.meal.length > 1;
-                    const bw = isLong ? 28 : 20;
-                    const mealG = svgEl('g', { transform: `translate(${-16 - (isLong ? 4 : 0)}, -16)` });
-                    mealG.appendChild(svgEl('rect', {
+                // 美食版：左上餐別徽章、右上公休徽章
+                const badge = (text, fill, dx) => {
+                    const bw = text.length > 1 ? text.length * 10 + 8 : 20;
+                    const bg = svgEl('g', { transform: `translate(${dx}, -16)` });
+                    bg.appendChild(svgEl('rect', {
                         x: String(-bw / 2), y: '-9', width: String(bw), height: '18', rx: '9',
-                        fill: p.mealBg || p.color, stroke: '#FFFFFF', 'stroke-width': '1.6'
+                        fill, stroke: '#FFFFFF', 'stroke-width': '1.6'
                     }));
-                    const mTxt = svgEl('text', {
-                        y: '3.5', 'text-anchor': 'middle', fill: '#FFFFFF',
-                        'font-size': isLong ? '9.5' : '10.5', 'font-weight': '900'
+                    const bt = svgEl('text', {
+                        y: '3.5', 'text-anchor': 'middle', fill: '#FFFFFF', 'font-size': '10', 'font-weight': '900'
                     });
-                    mTxt.textContent = p.meal;
-                    mealG.appendChild(mTxt);
-                    g.appendChild(mealG);
+                    bt.textContent = text;
+                    bg.appendChild(bt);
+                    g.appendChild(bg);
+                };
+                if (mapMode === 'food' && meta) {
+                    const mi = MEAL_INFO[meta.meal];
+                    badge(p.backup ? '備選' : (p.meal || mi.chip), p.backup ? '#78716C' : mi.color, -18);
+                    if (closedNow) badge('今天休', '#B91C1C', 20);
+                    else if (meta.closed.length) badge(meta.closed.map(d => DOW[d]).join('') + '休', '#57534E', 18);
                 }
-
                 // 文字標籤底框
                 const labelWidth = Math.max(76, p.label.length * 13.5 + 14);
                 const labelY = p.labelTop ? -42 : (r + 4);
@@ -1975,7 +2132,8 @@
                 if (!s) return;
                 const visited = visitedSet.has(id);
                 const tagsHtml = s.tags.map(t => `<span class="tag">${t}</span>`).join('');
-                const indoorHtml = s.indoor ? `<span class="indoor-pill">🏠 室內避風</span>` : '';
+                const indoorHtml = (isClosedToday(id) ? `<span class="closed-pill">⚠️ 今天（週${DOW[TODAY_DOW]}）公休</span>` : '')
+                    + (s.indoor ? `<span class="indoor-pill">🏠 室內避風</span>` : '');
 
                 html += `
                     <article class="spot-card ${visited ? 'is-visited' : ''}" onclick="openModal('${id}')">
@@ -2004,6 +2162,56 @@
         }
 
         // ==========================================
+        // 5b. 美食勾選清單（與「已探索」進度共用同一份紀錄）
+        // ==========================================
+        function renderChecklist() {
+            const sec = document.getElementById('checklist-section');
+            const groups = [
+                { title: 'Day 1｜12/14（一）', ids: DAILY_ITINERARY.day1.ids },
+                { title: 'Day 2｜12/15（二）', ids: DAILY_ITINERARY.day2.ids },
+                { title: 'Day 3｜12/16（三）', ids: DAILY_ITINERARY.day3.ids },
+                { title: '備選（不在原行程，賣完或沒開時用）', ids: ['food-heisong', 'food-laijia'] }
+            ];
+            const mainIds = groups.slice(0, 3).flatMap(g => g.ids).filter(id => SPOTS_DB[id] && SPOTS_DB[id].isFood);
+            const done = mainIds.filter(id => visitedSet.has(id)).length;
+            let html = `
+                <div class="day-heading"><span class="day-heading-bar"></span>
+                    <h2 class="serif">✅ 在地美食勾選清單</h2></div>
+                <p style="margin: 0 0 12px 0; font-size: 0.86rem; color: var(--text-muted);">
+                    已吃 <strong style="color: var(--accent-celadon);">${done} / ${mainIds.length}</strong> 攤（備選不計）。
+                    今天是週${DOW[TODAY_DOW]}，<span style="color: #B91C1C; font-weight: 700;">紅框</span>表示今天公休。第一市場攤商多只收現金。
+                </p>`;
+            groups.forEach(g => {
+                const items = g.ids.filter(id => SPOTS_DB[id] && SPOTS_DB[id].isFood);
+                if (!items.length) return;
+                html += `<div class="check-group"><h3 class="serif">${g.title}</h3>`;
+                items.forEach(id => {
+                    const sp = SPOTS_DB[id], meta = FOOD_META[id] || { meal: 'snack', closed: [], must: '' };
+                    const mi = MEAL_INFO[meta.meal];
+                    const doneNow = visitedSet.has(id), closedNow = isClosedToday(id);
+                    const ct = closedText(id);
+                    html += `
+                        <div class="check-row ${doneNow ? 'is-done' : ''} ${closedNow ? 'is-closed' : ''}">
+                            <input type="checkbox" id="chk-${id}" ${doneNow ? 'checked' : ''} onchange="toggleVisited('${id}')">
+                            <label class="check-main" for="chk-${id}">
+                                <div class="check-name">${sp.name}</div>
+                                <div class="check-must">必點：${meta.must}</div>
+                                <div class="check-meta">
+                                    <span class="legend-chip" style="background: ${mi.color};">${mi.chip}</span>
+                                    <span>🕒 ${sp.time}</span>
+                                    ${ct ? `<span>・${ct}</span>` : ''}
+                                    ${closedNow ? '<span class="closed-pill">今天公休</span>' : ''}
+                                </div>
+                            </label>
+                            <button type="button" class="check-more" onclick="openModal('${id}')">導覽</button>
+                        </div>`;
+                });
+                html += `</div>`;
+            });
+            sec.innerHTML = html;
+        }
+
+        // ==========================================
         // 6. 導覽彈窗與探索進度打勾
         // ==========================================
         function openModal(spotId) {
@@ -2011,7 +2219,8 @@
             if (!s) return;
             activeSpotId = spotId;
 
-            document.getElementById('modal-kicker').textContent = `${s.dayLabel} ・ ${s.time}`;
+            document.getElementById('modal-kicker').textContent = `${s.dayLabel} ・ ${s.time}`
+                + (isClosedToday(spotId) ? `　⚠️ 今天（週${DOW[TODAY_DOW]}）公休` : '');
             document.getElementById('modal-title').textContent = s.name;
             document.getElementById('modal-tags').innerHTML =
                 s.tags.map(t => `<span class="tag">${t}</span>`).join('') +
@@ -2055,7 +2264,8 @@
             }
             localStorage.setItem(STORAGE_VISITED, JSON.stringify([...visitedSet]));
             updateProgress();
-            if (currentTab !== 'map' && currentTab !== 'info') renderDailyCards(currentTab);
+            if (currentTab === 'food') renderChecklist();
+            else if (currentTab !== 'map' && currentTab !== 'info') renderDailyCards(currentTab);
             if (activeSpotId === id) updateModalVisitBtn();
         }
 
